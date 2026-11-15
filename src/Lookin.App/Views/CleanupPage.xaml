@@ -1,0 +1,319 @@
+<UserControl x:Class="Lookin.App.Views.CleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:conv="clr-namespace:Lookin.App.Converters"
+             xmlns:vm="clr-namespace:Lookin.App.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance vm:CleanupViewModel}"
+             Foreground="#E2E8F0"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BytesToStringConverter x:Key="BytesToStr" />
+        <conv:PercentageToStringConverter x:Key="PercentToStr" />
+        <conv:CategoryToColorConverter x:Key="CatToColor" />
+        <conv:InverseBooleanConverter x:Key="InvBool" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,20,28,30" MaxWidth="1400">
+
+            <!-- Cabeçalho -->
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Limpeza Rápida &amp; Space Hogs" FontSize="26" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Localização e remoção segura de arquivos temporários, caches órfãos, duplicatas e espaço de VMs" FontSize="13" Foreground="#94A3B8" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Content="🔄 Reescanear"
+                               Command="{Binding ScanSpaceHogsCommand}"
+                               IsEnabled="{Binding IsScanningSpaceHogs, Converter={StaticResource InvBool}}"
+                               Appearance="Secondary" Padding="14,8" Margin="0,0,10,0" />
+                    <ui:Button Content="🗑 Esvaziar Lixeira"
+                               Command="{Binding EmptyRecycleBinCommand}"
+                               Appearance="Secondary" Padding="14,8" Margin="0,0,10,0" />
+                    <ui:Button Content="⚡ Limpar Todos os Seguros"
+                               Command="{Binding CleanAllSafeCandidatesCommand}"
+                               IsEnabled="{Binding IsCleaning, Converter={StaticResource InvBool}}"
+                               Appearance="Primary" Padding="16,8" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Card de Resumo do Espaço Passível de Liberação -->
+            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="48" Height="48" CornerRadius="24" Background="#0F172A" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="🧹" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Espaço Total Recuperável" FontSize="12" Foreground="#94A3B8" />
+                        <TextBlock Text="{Binding FormattedTotalReclaimable}" FontSize="24" FontWeight="Bold" Foreground="#10B981" FontFamily="Consolas, Segoe UI" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Abas da Limpeza -->
+            <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0">
+
+                <!-- ABA 0: SPACE HOGS -->
+                <TabItem Header="Space Hogs (Caches &amp; Temporários)">
+                    <StackPanel Margin="0,16,0,0">
+                        <!-- Grupo 1: Seguros para Limpeza -->
+                        <TextBlock Text="ITENS SEGUROS PARA LIMPEZA IMEDIATA" FontSize="11" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,10" />
+                        <ItemsControl ItemsSource="{Binding SafeCandidates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding ReclaimableBytes, Converter={StaticResource BytesToStr}}"
+                                                       FontSize="15" FontWeight="SemiBold" Foreground="#10B981" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas, Segoe UI" />
+                                            <ui:Button Grid.Column="2" Content="Limpar"
+                                                       Command="{Binding DataContext.CleanCandidateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}"
+                                                       Appearance="Secondary" Padding="14,6" Margin="16,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Grupo 2: Revisão Recomendada -->
+                        <TextBlock Text="REVISÃO RECOMENDADA" FontSize="11" FontWeight="Bold" Foreground="#F59E0B" Margin="0,16,0,10" />
+                        <ItemsControl ItemsSource="{Binding ReviewCandidates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding ReclaimableBytes, Converter={StaticResource BytesToStr}}"
+                                                       FontSize="15" FontWeight="SemiBold" Foreground="#F59E0B" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Consolas, Segoe UI" />
+                                            <ui:Button Grid.Column="2" Content="Limpar"
+                                                       Command="{Binding DataContext.CleanCandidateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}"
+                                                       Appearance="Secondary" Padding="14,6" Margin="16,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- ABA 1: ARQUIVOS GIGANTES E ANTIGOS -->
+                <TabItem Header="Arquivos Gigantes &amp; Antigos">
+                    <StackPanel Margin="0,16,0,0">
+                        <!-- Barra de Filtros -->
+                        <Border Background="#1E293B" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Tamanho Mínimo (MB):" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" />
+                                    <TextBox Text="{Binding LargeFilesMinMb, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="28" Margin="0,0,16,0" />
+
+                                    <TextBlock Text="Idade Mínima (Dias):" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" />
+                                    <TextBox Text="{Binding OldFilesMinDays, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="28" Margin="0,0,16,0" />
+
+                                    <ui:Button Content="Aplicar Filtros" Command="{Binding RefreshLargeAndOldFilesCommand}" Appearance="Secondary" Height="28" Padding="12,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Lista de Arquivos Gigantes -->
+                            <Border Grid.Column="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="ARQUIVOS GIGANTES" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
+                                    <ItemsControl ItemsSource="{Binding LargeFiles}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding FullPath}" FontSize="10" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding FormattedSizeOnDisk}" FontSize="13" Foreground="#38BDF8"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
+                                                    <ui:Button Grid.Column="2" Content="🗑"
+                                                               Command="{Binding DataContext.DeleteLargeFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}"
+                                                               ToolTip="Mover para Lixeira" Appearance="Transparent" Margin="6,0,0,0" Padding="8,2" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Lista de Arquivos Antigos -->
+                            <Border Grid.Column="2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="ARQUIVOS ANTIGOS NÃO ACESSADOS" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
+                                    <ItemsControl ItemsSource="{Binding OldFiles}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding ModifiedDate, StringFormat='Modificado em {0:dd/MM/yyyy}'}" FontSize="10" Foreground="#64748B" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding FormattedSizeOnDisk}" FontSize="13" Foreground="#F59E0B"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
+                                                    <ui:Button Grid.Column="2" Content="🗑"
+                                                               Command="{Binding DataContext.DeleteLargeFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                               CommandParameter="{Binding}"
+                                                               ToolTip="Mover para Lixeira" Appearance="Transparent" Margin="6,0,0,0" Padding="8,2" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- ABA 2: ARQUIVOS DUPLICADOS -->
+                <TabItem Header="Arquivos Duplicados">
+                    <StackPanel Margin="0,16,0,0">
+                        <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Detector de Duplicatas em 2 Estágios (Tamanho + SHA-256)" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                    <TextBlock Text="{Binding DuplicateScanProgress, FallbackValue='Clique em Localizar Duplicatas para iniciar a análise.'}" FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <ui:Button Grid.Column="1" Content="🔍 Localizar Duplicatas"
+                                           Command="{Binding FindDuplicatesCommand}"
+                                           IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource InvBool}}"
+                                           Appearance="Primary" Padding="16,8" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding DuplicateGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <TextBlock Text="{Binding FormattedSize, StringFormat='Tamanho por Arquivo: {0}'}" FontWeight="SemiBold" FontSize="13" Foreground="#F8FAFC" />
+                                                <TextBlock Text="{Binding FormattedWasted, StringFormat='Desperdiçado: {0}'}" FontWeight="SemiBold" FontSize="13" Foreground="#EF4444" HorizontalAlignment="Right" FontFamily="Consolas, Segoe UI" />
+                                            </Grid>
+
+                                            <ItemsControl ItemsSource="{Binding FilePaths}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            <ui:Button Grid.Column="1" Content="Excluir Cópia"
+                                                                       Command="{Binding DataContext.DeleteDuplicatePathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                       CommandParameter="{Binding}"
+                                                                       Appearance="Danger" Padding="10,2" Margin="10,0,0,0" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- ABA 3: DIAGNÓSTICO DE SISTEMA & MÁQUINAS VIRTUAIS -->
+                <TabItem Header="Diagnóstico de Sistema &amp; VMs">
+                    <StackPanel Margin="0,16,0,0">
+                        <TextBlock Text="COMPONENTES DE SISTEMA &amp; MÁQUINAS VIRTUAIS" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,12" />
+
+                        <ItemsControl ItemsSource="{Binding SystemVmItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                                <TextBlock Text="{Binding Description}" FontSize="13" Foreground="#94A3B8" Margin="0,4,0,8" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ReclaimableBytes, Converter={StaticResource BytesToStr}, StringFormat='Tamanho em Disco: {0}'}"
+                                                           FontSize="13" FontWeight="SemiBold" Foreground="#38BDF8" FontFamily="Consolas, Segoe UI" />
+                                            </StackPanel>
+
+                                            <!-- Ação de Orientação se houver comando -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0"
+                                                        Visibility="{Binding GuidanceCommand, Converter={StaticResource FlexVis}}">
+                                                <ui:Button Content="Copiar Comando"
+                                                           Command="{Binding DataContext.CopyGuidanceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding GuidanceCommand}"
+                                                           Appearance="Secondary" Padding="12,6" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

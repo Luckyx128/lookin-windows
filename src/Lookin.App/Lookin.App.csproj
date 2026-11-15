@@ -17,5 +17,19 @@
     <ProjectReference Include="..\Lookin.Core\Lookin.Core.csproj" />
     <ProjectReference Include="..\Lookin.Monitor\Lookin.Monitor.csproj" />
     <ProjectReference Include="..\Lookin.Cleanup\Lookin.Cleanup.csproj" />
+    <ProjectReference Include="..\Lookin.MftHelper\Lookin.MftHelper.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\lookin.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <Target Name="CopyMftHelper" AfterTargets="Build">
+    <ItemGroup>
+      <MftHelperFiles Include="..\Lookin.MftHelper\bin\$(Configuration)\$(TargetFramework)\Lookin.MftHelper.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MftHelperFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
