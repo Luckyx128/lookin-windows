@@ -1,0 +1,11 @@
+<ui:FluentWindow x:Class="Lookin.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Lookin"
+        Width="1280"
+        Height="800">
+    <Grid>
+        <TextBlock Text="Lookin" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</ui:FluentWindow>

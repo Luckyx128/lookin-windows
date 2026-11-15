@@ -1,0 +1,13 @@
+.vs/
+.vscode/
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+.maestri/
