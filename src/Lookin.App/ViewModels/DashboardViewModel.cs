@@ -37,13 +37,17 @@ public partial class DashboardViewModel : ObservableObject
     private ObservableCollection<ScanNodeDisplayItem> _topFiles = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsScanIndeterminate))]
     private bool _isScanning;
 
     [ObservableProperty]
     private string _scanStatus = "Pronto";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsScanIndeterminate))]
     private double? _scanPercent;
+
+    public bool IsScanIndeterminate => IsScanning && !ScanPercent.HasValue;
 
     [ObservableProperty]
     private long _protectedGapBytes;

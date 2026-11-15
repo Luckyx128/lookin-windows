@@ -62,7 +62,6 @@
                     <StackPanel Grid.Row="1" Margin="12,0,12,0">
                         <!-- Dashboard -->
                         <RadioButton GroupName="NavTabs" Content="📊  Visão Geral"
-                                     IsChecked="{Binding CurrentPageTag, Converter={x:Null}, Mode=OneWay}"
                                      Command="{Binding NavigateToCommand}" CommandParameter="Dashboard"
                                      Style="{x:Null}">
                             <RadioButton.Template>

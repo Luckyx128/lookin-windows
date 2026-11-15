@@ -210,10 +210,10 @@
                                   RowBackground="Transparent"
                                   Visibility="{Binding GrowthDeltas.Count, Converter={StaticResource FlexVis}}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Pasta" Binding="{Binding FolderPath}" Width="*" />
-                                <DataGridTextColumn Header="Tamanho Anterior" Binding="{Binding PreviousBytes, Converter={StaticResource BytesToStr}}" Width="120" />
-                                <DataGridTextColumn Header="Tamanho Atual" Binding="{Binding CurrentBytes, Converter={StaticResource BytesToStr}}" Width="120" />
-                                <DataGridTextColumn Header="Delta de Crescimento" Binding="{Binding DeltaBytes, Converter={StaticResource BytesToStr}, StringFormat='+{0}'}" Width="140">
+                                <DataGridTextColumn Header="Pasta" Binding="{Binding FolderPath, Mode=OneWay}" Width="*" />
+                                <DataGridTextColumn Header="Tamanho Anterior" Binding="{Binding PreviousBytes, Converter={StaticResource BytesToStr}, Mode=OneWay}" Width="120" />
+                                <DataGridTextColumn Header="Tamanho Atual" Binding="{Binding CurrentBytes, Converter={StaticResource BytesToStr}, Mode=OneWay}" Width="120" />
+                                <DataGridTextColumn Header="Delta de Crescimento" Binding="{Binding DeltaBytes, Converter={StaticResource BytesToStr}, StringFormat='+{0}', Mode=OneWay}" Width="140">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="#EF4444" />

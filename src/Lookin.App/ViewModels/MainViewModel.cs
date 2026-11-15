@@ -47,23 +47,45 @@ public partial class MainViewModel : ObservableObject
         // Conectar eventos do BackgroundMonitor
         AppServices.BackgroundMonitor.AlertsUpdated += (s, alerts) =>
         {
-            System.Windows.Application.Current?.Dispatcher.Invoke(async () =>
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher != null)
             {
-                await DashboardVM.LoadAlertsAsync();
-                await MonitorVM.LoadAlertsAsync();
-                UnreadAlertsCount = alerts.Count;
-                AppServices.Tray.UpdateStatus(DashboardVM.Drives, alerts.Count);
-            });
+                _ = dispatcher.InvokeAsync(async () =>
+                {
+                    try
+                    {
+                        await DashboardVM.LoadAlertsAsync();
+                        await MonitorVM.LoadAlertsAsync();
+                        UnreadAlertsCount = alerts.Count;
+                        AppServices.Tray.UpdateStatus(DashboardVM.Drives, alerts.Count);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erro em AlertsUpdated: {ex.Message}");
+                    }
+                });
+            }
         };
 
         AppServices.BackgroundMonitor.DrivesUpdated += (s, drives) =>
         {
-            System.Windows.Application.Current?.Dispatcher.Invoke(async () =>
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher != null)
             {
-                await DashboardVM.LoadDrivesAsync();
-                await ExplorerVM.LoadDrivesAsync();
-                AppServices.Tray.UpdateStatus(drives, UnreadAlertsCount);
-            });
+                _ = dispatcher.InvokeAsync(async () =>
+                {
+                    try
+                    {
+                        await DashboardVM.LoadDrivesAsync();
+                        await ExplorerVM.LoadDrivesAsync();
+                        AppServices.Tray.UpdateStatus(drives, UnreadAlertsCount);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erro em DrivesUpdated: {ex.Message}");
+                    }
+                });
+            }
         };
 
         // 2. Disparar CleanupVM de forma assíncrona sem travar a exibição e os dados iniciais do Tray

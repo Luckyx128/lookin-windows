@@ -184,7 +184,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Tamanho em Disco -->
-                        <DataGridTextColumn Header="Em Disco" Binding="{Binding FormattedSizeOnDisk}" Width="85" SortMemberPath="SizeOnDisk">
+                        <DataGridTextColumn Header="Em Disco" Binding="{Binding FormattedSizeOnDisk, Mode=OneWay}" Width="85" SortMemberPath="SizeOnDisk">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
@@ -196,7 +196,7 @@
                         </DataGridTextColumn>
 
                         <!-- Tamanho Lógico -->
-                        <DataGridTextColumn Header="Lógico" Binding="{Binding FormattedLogicalSize}" Width="80" SortMemberPath="LogicalSize">
+                        <DataGridTextColumn Header="Lógico" Binding="{Binding FormattedLogicalSize, Mode=OneWay}" Width="80" SortMemberPath="LogicalSize">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
@@ -208,7 +208,7 @@
                         </DataGridTextColumn>
 
                         <!-- Badges (Nuvem, Comprimido, Protegido) -->
-                        <DataGridTextColumn Header="Status" Binding="{Binding StatusBadges}" Width="90">
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusBadges, Mode=OneWay}" Width="90">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="#F59E0B" />

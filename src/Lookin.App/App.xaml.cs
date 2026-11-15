@@ -18,6 +18,38 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        // 0. Handlers Globais para Diagnóstico e Proteção contra Crash
+        DispatcherUnhandledException += (s, args) =>
+        {
+            LogCrash("DispatcherUnhandledException", args.Exception);
+            System.Windows.MessageBox.Show(
+                $"Ocorreu um erro na interface do Lookin:\n\n{args.Exception.Message}\n\nDetalhes gravados em %LOCALAPPDATA%\\Lookin\\crash.log",
+                "Lookin - Falha na Interface",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            args.Handled = true;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (s, args) =>
+        {
+            var ex = args.ExceptionObject as Exception;
+            LogCrash("AppDomain.UnhandledException", ex);
+            if (!args.IsTerminating)
+            {
+                System.Windows.MessageBox.Show(
+                    $"Erro inesperado:\n\n{ex?.Message}\n\nDetalhes gravados em %LOCALAPPDATA%\\Lookin\\crash.log",
+                    "Lookin - Erro Fatal",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (s, args) =>
+        {
+            LogCrash("TaskScheduler.UnobservedTaskException", args.Exception);
+            args.SetObserved();
+        };
+
         // 1. Verificação Single-Instance via Mutex e EventWaitHandle
         bool createdNew;
         try
@@ -70,12 +102,19 @@ public partial class App : System.Windows.Application
 
         AppServices.Tray.ScanNowRequested += () =>
         {
-            Dispatcher.Invoke(async () =>
+            _ = Dispatcher.InvokeAsync(async () =>
             {
-                _mainWindow.Show();
-                _mainWindow.Activate();
-                _mainWindow.ViewModel.NavigateTo("Dashboard");
-                await _mainWindow.ViewModel.DashboardVM.ScanNowAsync();
+                try
+                {
+                    _mainWindow.Show();
+                    _mainWindow.Activate();
+                    _mainWindow.ViewModel.NavigateTo("Dashboard");
+                    await _mainWindow.ViewModel.DashboardVM.ScanNowAsync();
+                }
+                catch (Exception ex)
+                {
+                    LogCrash("Tray.ScanNowRequested", ex);
+                }
             });
         };
 
@@ -146,6 +185,24 @@ public partial class App : System.Windows.Application
         };
 
         thread.Start();
+    }
+
+    private static void LogCrash(string source, Exception? ex)
+    {
+        try
+        {
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var logDir = System.IO.Path.Combine(localAppData, "Lookin");
+            System.IO.Directory.CreateDirectory(logDir);
+            var logFile = System.IO.Path.Combine(logDir, "crash.log");
+
+            var message = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] [{source}] {ex?.GetType().FullName}: {ex?.Message}\n{ex?.StackTrace}\nInnerException: {ex?.InnerException?.Message}\n{new string('-', 80)}\n";
+            System.IO.File.AppendAllText(logFile, message);
+        }
+        catch
+        {
+            // Fallback caso I/O falhe
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
