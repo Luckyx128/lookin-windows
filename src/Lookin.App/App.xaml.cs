@@ -81,6 +81,18 @@ public partial class App : System.Windows.Application
         // 3. Inicializar Composition Root / Injeção de Dependências
         await AppServices.InitializeAsync();
 
+        // 3.1 Tema monocromático: aplica a cor de destaque salva antes de criar a janela
+        try
+        {
+            var settings = await AppServices.Database.GetSettingsAsync();
+            ThemeService.ApplyAccent(settings.AccentColorHex);
+        }
+        catch (Exception ex)
+        {
+            LogCrash("ThemeService.ApplyAccent", ex);
+            ThemeService.ApplyAccent(ThemeService.DefaultAccentHex);
+        }
+
         // 4. Criar MainWindow
         _mainWindow = new MainWindow();
 

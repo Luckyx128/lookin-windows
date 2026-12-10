@@ -98,6 +98,9 @@ public static class WpfStaTestRunner
     private static Dispatcher? s_staDispatcher;
     private static readonly TaskCompletionSource<bool> s_dispatcherReady = new();
 
+    /// <summary>Exceções assíncronas do Dispatcher tratadas pelo runner (ver EnsureStaThreadInitialized).</summary>
+    public static System.Collections.Concurrent.ConcurrentBag<Exception> AsyncDispatcherExceptions { get; } = new();
+
     private static void EnsureStaThreadInitialized()
     {
         lock (s_staLock)
@@ -115,6 +118,17 @@ public static class WpfStaTestRunner
                             app.InitializeComponent();
                         }
                         s_staDispatcher = Dispatcher.CurrentDispatcher;
+                        // Sem Application.Run(), callbacks assíncronos internos da WPF-UI disparam exceções
+                        // que só existem no ambiente de teste (ContextMenuLoader com URI pack:// não registrada,
+                        // animação de SymbolIcon com recurso diferido nulo). Sem tratá-las, o Dispatcher encerra
+                        // a Application compartilhada e todos os testes seguintes falham com
+                        // "O objeto de aplicativo está sendo desligado". Elas ficam registradas para diagnóstico.
+                        s_staDispatcher.UnhandledException += (_, e) =>
+                        {
+                            AsyncDispatcherExceptions.Add(e.Exception);
+                            System.Diagnostics.Trace.WriteLine($"[WpfStaTestRunner] Exceção assíncrona no Dispatcher: {e.Exception.GetType().Name}: {e.Exception.Message}");
+                            e.Handled = true;
+                        };
                         s_dispatcherReady.SetResult(true);
                         Dispatcher.Run();
                     }

@@ -8,7 +8,7 @@
              xmlns:vm="clr-namespace:Lookin.App.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance vm:DashboardViewModel}"
-             Foreground="#E2E8F0"
+             Foreground="{DynamicResource LkTextBodyBrush}"
              Background="Transparent">
 
     <UserControl.Resources>
@@ -29,8 +29,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Visão Geral dos Discos" FontSize="26" FontWeight="SemiBold" Foreground="#F8FAFC" />
-                    <TextBlock Text="Mapeamento completo do espaço de armazenamento e integridade do sistema" FontSize="13" Foreground="#94A3B8" Margin="0,4,0,0" />
+                    <TextBlock Text="Visão Geral dos Discos" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                    <TextBlock Text="Mapeamento completo do espaço de armazenamento e integridade do sistema" FontSize="13" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <ui:Button Content="Varrer Todos os Discos"
@@ -43,7 +43,7 @@
                                IsEnabled="{Binding IsScanning, Converter={StaticResource InvBool}}"
                                Appearance="Primary"
                                Padding="14,8" Margin="0,0,10,0" />
-                    <ui:Button Content="🛡 Turbo MFT (Admin)"
+                    <ui:Button Content="Turbo MFT (Admin)" Icon="{ui:SymbolIcon ShieldTask24}"
                                Command="{Binding ScanTurboAdminCommand}"
                                IsEnabled="{Binding IsScanning, Converter={StaticResource InvBool}}"
                                Appearance="Secondary"
@@ -52,22 +52,22 @@
             </Grid>
 
             <!-- Banner de Progresso durante Varredura -->
-            <Border Background="#1E293B" CornerRadius="8" Padding="16" Margin="0,0,0,20"
+            <Border Background="{DynamicResource LkSurface1Brush}" CornerRadius="8" Padding="16" Margin="0,0,0,20"
                     Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <Grid>
-                        <TextBlock Text="{Binding ScanStatus}" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="13" />
+                        <TextBlock Text="{Binding ScanStatus}" Foreground="{DynamicResource LkAccentBrush}" FontWeight="SemiBold" FontSize="13" />
                         <TextBlock Text="{Binding ScanPercent, Converter={StaticResource PercentToStr}}"
-                                   HorizontalAlignment="Right" Foreground="#94A3B8" FontSize="12" />
+                                   HorizontalAlignment="Right" Foreground="{DynamicResource LkTextSecondaryBrush}" FontSize="12" />
                     </Grid>
                     <ProgressBar IsIndeterminate="{Binding IsScanIndeterminate, Mode=OneWay}"
                                  Value="{Binding ScanPercent, Mode=OneWay, TargetNullValue=0}"
-                                 Maximum="100" Height="4" Margin="0,10,0,0" Foreground="#38BDF8" Background="#0F172A" />
+                                 Maximum="100" Height="4" Margin="0,10,0,0" Foreground="{DynamicResource LkAccentBrush}" Background="{DynamicResource LkSurface0Brush}" />
                 </StackPanel>
             </Border>
 
             <!-- Banner de Alertas Ativos -->
-            <Border Background="#451A03" BorderBrush="#B45309" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,20"
+            <Border Background="{DynamicResource LkAccentSoftBrush}" BorderBrush="{DynamicResource LkAccentBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,20"
                     Visibility="{Binding HasActiveAlerts, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -75,19 +75,19 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="⚠" FontSize="24" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="#F59E0B" />
+                    <ui:SymbolIcon Symbol="Warning24" Filled="True" FontSize="26" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="{DynamicResource LkAccentBrush}" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Atenção Necessária no Armazenamento" FontWeight="SemiBold" FontSize="14" Foreground="#FDE68A" />
-                        <TextBlock Text="Existem pastas consumindo espaço excessivo ou arquivos antigos vigiados que podem ser limpos." FontSize="12" Foreground="#D1D5DB" Margin="0,2,0,0" />
+                        <TextBlock Text="Atenção Necessária no Armazenamento" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                        <TextBlock Text="Existem pastas consumindo espaço excessivo ou arquivos antigos vigiados que podem ser limpos." FontSize="12" Foreground="{DynamicResource LkTextBodyBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                     <ui:Button Grid.Column="2" Content="Ver Central de Alertas"
                                Command="{Binding GoToAlertsCommand}"
-                               Appearance="Caution" VerticalAlignment="Center" Padding="14,6" />
+                               Appearance="Primary" VerticalAlignment="Center" Padding="14,6" />
                 </Grid>
             </Border>
 
             <!-- Seletor de Discos (Cards) -->
-            <TextBlock Text="UNIDADES DE ARMAZENAMENTO" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
+            <TextBlock Text="UNIDADES DE ARMAZENAMENTO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
             <ListBox ItemsSource="{Binding Drives}"
                      SelectedItem="{Binding SelectedDrive, Mode=TwoWay}"
                      Background="Transparent" BorderThickness="0"
@@ -107,38 +107,39 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" Background="#1E293B" BorderBrush="#334155"
+                                    <Border x:Name="Bd" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}"
                                             BorderThickness="1" CornerRadius="10" Width="260" Padding="16" Cursor="Hand">
                                         <StackPanel>
                                             <Grid>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="💾" FontSize="18" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding DriveLetter}" FontWeight="Bold" FontSize="16" Foreground="#F8FAFC" />
-                                                    <TextBlock Text="{Binding VolumeLabel, StringFormat=' ({0})'}" FontSize="13" Foreground="#94A3B8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="110" />
+                                                    <ui:SymbolIcon Symbol="Storage24" FontSize="20" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding DriveLetter}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding VolumeLabel, StringFormat=' ({0})'}" FontSize="13" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="110"
+                                                               Visibility="{Binding VolumeLabel, Converter={StaticResource FlexVis}}" />
                                                 </StackPanel>
-                                                <Border HorizontalAlignment="Right" Background="#334155" CornerRadius="4" Padding="6,2">
-                                                    <TextBlock Text="{Binding FileSystem}" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                                <Border HorizontalAlignment="Right" Background="{DynamicResource LkBorderBrush}" CornerRadius="4" Padding="6,2">
+                                                    <TextBlock Text="{Binding FileSystem}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource LkTextSecondaryBrush}" />
                                                 </Border>
                                             </Grid>
 
                                             <!-- Barra de progresso do disco -->
                                             <ProgressBar Value="{Binding UsedPercentage, Mode=OneWay}" Maximum="100" Height="6" Margin="0,14,0,8"
-                                                         Foreground="#38BDF8" Background="#0F172A" />
+                                                         Foreground="{DynamicResource LkAccentBrush}" Background="{DynamicResource LkSurface0Brush}" />
 
                                             <Grid>
                                                 <TextBlock Text="{Binding FreeBytes, Converter={StaticResource BytesToStr}, StringFormat='{}{0} livres'}"
-                                                           FontSize="12" Foreground="#38BDF8" FontWeight="Medium" />
+                                                           FontSize="12" Foreground="{DynamicResource LkAccentBrush}" FontWeight="Medium" />
                                                 <TextBlock Text="{Binding TotalBytes, Converter={StaticResource BytesToStr}, StringFormat='de {0}'}"
-                                                           FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                                           FontSize="12" Foreground="{DynamicResource LkTextMutedBrush}" HorizontalAlignment="Right" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#38BDF8" />
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LkAccentBrush}" />
                                         </Trigger>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#64748B" />
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LkTextMutedBrush}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -149,22 +150,23 @@
             </ListBox>
 
             <!-- Card Detalhado do Disco Selecionado -->
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,10,0,24">
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,10,0,24">
                 <StackPanel>
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding SelectedDrive.DriveLetter, FallbackValue='C:'}" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
-                            <TextBlock Text="{Binding SelectedDrive.VolumeLabel, FallbackValue='Windows', StringFormat=' - {0}'}" FontSize="16" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding SelectedDrive.DriveLetter, FallbackValue='C:'}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="{Binding SelectedDrive.VolumeLabel, FallbackValue='Windows', StringFormat=' - {0}'}" FontSize="16" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center"
+                                       Visibility="{Binding SelectedDrive.VolumeLabel, Converter={StaticResource FlexVis}}" />
                         </StackPanel>
-                        <Border HorizontalAlignment="Right" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,4">
-                            <TextBlock Text="{Binding DriveBadge}" FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" />
+                        <Border HorizontalAlignment="Right" Background="{DynamicResource LkSurface0Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text="{Binding DriveBadge}" FontSize="12" Foreground="{DynamicResource LkAccentBrush}" FontWeight="SemiBold" />
                         </Border>
                     </Grid>
 
                     <!-- Barra de Capacidade do Disco -->
                     <Grid Margin="0,18,0,12">
                         <ProgressBar Value="{Binding SelectedDrive.UsedPercentage, Mode=OneWay, FallbackValue=70}" Maximum="100" Height="14"
-                                     Foreground="#38BDF8" Background="#334155" />
+                                     Foreground="{DynamicResource LkAccentBrush}" Background="{DynamicResource LkBorderBrush}" />
                     </Grid>
 
                     <!-- Estatísticas do Disco -->
@@ -177,31 +179,31 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Capacidade Total" FontSize="11" Foreground="#64748B" />
-                            <TextBlock Text="{Binding FormattedTotal}" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" FontFamily="Consolas, Segoe UI" />
+                            <TextBlock Text="Capacidade Total" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" />
+                            <TextBlock Text="{Binding FormattedTotal}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" FontFamily="Consolas, Segoe UI" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Espaço Usado" FontSize="11" Foreground="#64748B" />
-                            <TextBlock Text="{Binding FormattedUsed}" FontSize="18" FontWeight="SemiBold" Foreground="#38BDF8" FontFamily="Consolas, Segoe UI" />
+                            <TextBlock Text="Espaço Usado" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" />
+                            <TextBlock Text="{Binding FormattedUsed}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource LkAccentBrush}" FontFamily="Consolas, Segoe UI" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Espaço Livre" FontSize="11" Foreground="#64748B" />
-                            <TextBlock Text="{Binding FormattedFree}" FontSize="18" FontWeight="SemiBold" Foreground="#10B981" FontFamily="Consolas, Segoe UI" />
+                            <TextBlock Text="Espaço Livre" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" />
+                            <TextBlock Text="{Binding FormattedFree}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" FontFamily="Consolas, Segoe UI" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="3">
-                            <TextBlock Text="Gap Protegido / VSS" FontSize="11" Foreground="#64748B" ToolTip="Diferença entre o espaço em disco usado e os arquivos acessíveis (Pontos de Restauração VSS, System Volume Information, $MFT)" />
-                            <TextBlock Text="{Binding FormattedProtectedGap}" FontSize="18" FontWeight="SemiBold" Foreground="#F59E0B" FontFamily="Consolas, Segoe UI" />
+                            <TextBlock Text="Gap Protegido / VSS" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" ToolTip="Diferença entre o espaço em disco usado e os arquivos acessíveis (Pontos de Restauração VSS, System Volume Information, $MFT)" />
+                            <TextBlock Text="{Binding FormattedProtectedGap}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource LkTextSecondaryBrush}" FontFamily="Consolas, Segoe UI" />
                         </StackPanel>
                     </Grid>
                 </StackPanel>
             </Border>
 
             <!-- Seção de Distribuição por Categorias -->
-            <TextBlock Text="DISTRIBUIÇÃO DE CONTEÚDO" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+            <TextBlock Text="DISTRIBUIÇÃO DE CONTEÚDO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                 <StackPanel>
                     <ItemsControl ItemsSource="{Binding CategoryBreakdown}">
                         <ItemsControl.ItemTemplate>
@@ -215,26 +217,26 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Category, Converter={StaticResource CatToColor}}" Margin="0,0,8,0" />
-                                        <TextBlock Text="{Binding DisplayName}" FontSize="13" Foreground="#F8FAFC" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="13" Foreground="{DynamicResource LkTextPrimaryBrush}" FontWeight="Medium" />
                                     </StackPanel>
 
                                     <!-- Barra de Progresso Relativa -->
                                     <ProgressBar Grid.Column="1" Value="{Binding SizeOnDisk, Mode=OneWay}" Maximum="{Binding DataContext.SelectedDrive.UsedBytes, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"
                                                  Height="8" VerticalAlignment="Center" Margin="10,0,16,0"
-                                                 Foreground="{Binding Category, Converter={StaticResource CatToColor}}" Background="#0F172A" />
+                                                 Foreground="{Binding Category, Converter={StaticResource CatToColor}}" Background="{DynamicResource LkSurface0Brush}" />
 
                                     <TextBlock Grid.Column="2" Text="{Binding SizeOnDisk, Converter={StaticResource BytesToStr}}"
-                                               FontSize="13" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
+                                               FontSize="13" Foreground="{DynamicResource LkTextBodyBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
 
                                     <TextBlock Grid.Column="3" Text="{Binding FileCount, StringFormat='{}{0:N0} arq'}"
-                                               FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                               FontSize="12" Foreground="{DynamicResource LkTextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
                     <TextBlock Text="Nenhuma varredura recente disponível para detalhamento de categorias."
-                               Foreground="#64748B" FontSize="13" FontStyle="Italic" Margin="0,10,0,0"
+                               Foreground="{DynamicResource LkTextMutedBrush}" FontSize="13" FontStyle="Italic" Margin="0,10,0,0"
                                Visibility="{Binding HasCategoryBreakdown, Converter={StaticResource FlexVis}, ConverterParameter=Inverse}" />
                 </StackPanel>
             </Border>
@@ -248,9 +250,9 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Coluna 1: Maiores Pastas -->
-                <Border Grid.Column="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="18">
+                <Border Grid.Column="0" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                     <StackPanel>
-                        <TextBlock Text="📁 MAIORES PASTAS (NÍVEL 1..3)" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,12" />
+                        <TextBlock Text="MAIORES PASTAS (NÍVEL 1..3)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,12" />
                         <ItemsControl ItemsSource="{Binding TopFolders}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -260,11 +262,11 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding FullPath}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="{DynamicResource LkTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding FullPath}" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{Binding SizeOnDisk, Converter={StaticResource BytesToStr}}"
-                                                   FontSize="13" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
+                                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource LkAccentBrush}" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -273,9 +275,9 @@
                 </Border>
 
                 <!-- Coluna 2: Maiores Arquivos -->
-                <Border Grid.Column="2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="18">
+                <Border Grid.Column="2" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                     <StackPanel>
-                        <TextBlock Text="📄 MAIORES ARQUIVOS INDIVIDUAIS" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,12" />
+                        <TextBlock Text="MAIORES ARQUIVOS INDIVIDUAIS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,12" />
                         <ItemsControl ItemsSource="{Binding TopFiles}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -285,11 +287,11 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding CategoryName}" FontSize="11" Foreground="#64748B" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" Foreground="{DynamicResource LkTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding CategoryName}" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{Binding FormattedSizeOnDisk}"
-                                                   FontSize="13" FontWeight="SemiBold" Foreground="#EC4899" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
+                                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Lookin.App.Services;
 using Lookin.Core.Models;
 
 namespace Lookin.App.Controls;
@@ -78,7 +79,8 @@ public class TreemapControl : FrameworkElement
     private readonly TextBlock _toolTipBadges = new();
 
     private int? _hoveredNodeIndex;
-    private static readonly Dictionary<FileCategory, Brush> BrushCache = new();
+    private static readonly Pen SelectionOuterPen;
+    private static readonly Brush SelectionFill;
     private static readonly Pen BorderPen;
     private static readonly Pen HoverPen;
     private static readonly Pen SelectionPen;
@@ -93,8 +95,14 @@ public class TreemapControl : FrameworkElement
         HoverPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)), 1.5);
         HoverPen.Freeze();
 
-        SelectionPen = new Pen(new SolidColorBrush(Color.FromRgb(96, 205, 255)), 2.0); // Windows 11 Accent
+        // Os blocos já são tons do destaque: a seleção usa contorno duplo (escuro + claro),
+        // visível sobre qualquer tom e com qualquer cor de destaque.
+        SelectionPen = new Pen(new SolidColorBrush(Color.FromRgb(0xF5, 0xF5, 0xF5)), 2.0);
         SelectionPen.Freeze();
+        SelectionOuterPen = new Pen(new SolidColorBrush(Color.FromRgb(0x0C, 0x0C, 0x0C)), 4.0);
+        SelectionOuterPen.Freeze();
+        SelectionFill = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255));
+        SelectionFill.Freeze();
     }
 
     public TreemapControl()
@@ -111,14 +119,20 @@ public class TreemapControl : FrameworkElement
         SetupToolTip();
         SetupContextMenu();
 
-        Loaded += (_, _) => InvalidateVisualTree();
+        Loaded += (_, _) =>
+        {
+            ThemeService.AccentChanged -= OnAccentChanged;
+            ThemeService.AccentChanged += OnAccentChanged;
+            InvalidateVisualTree();
+        };
+        Unloaded += (_, _) => ThemeService.AccentChanged -= OnAccentChanged;
         SizeChanged += (_, _) => InvalidateVisualTree();
     }
 
     private void SetupToolTip()
     {
-        _richToolTip.Background = new SolidColorBrush(Color.FromRgb(32, 32, 32));
-        _richToolTip.BorderBrush = new SolidColorBrush(Color.FromRgb(60, 60, 60));
+        _richToolTip.Background = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
+        _richToolTip.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x2C, 0x2C));
         _richToolTip.BorderThickness = new Thickness(1);
         _richToolTip.Padding = new Thickness(10, 8, 10, 8);
 
@@ -133,7 +147,7 @@ public class TreemapControl : FrameworkElement
         _toolTipDetails.Margin = new Thickness(0, 4, 0, 4);
 
         _toolTipBadges.FontSize = 11;
-        _toolTipBadges.Foreground = new SolidColorBrush(Color.FromRgb(96, 205, 255));
+        _toolTipBadges.SetResourceReference(TextBlock.ForegroundProperty, "LkAccentBrush");
         _toolTipBadges.FontWeight = FontWeights.Medium;
 
         stack.Children.Add(_toolTipTitle);
@@ -256,6 +270,7 @@ public class TreemapControl : FrameworkElement
 
             var brush = GetBrushForCategory(node.Category);
             dc.DrawRectangle(brush, BorderPen, rect);
+            var (labelBrush, subLabelBrush) = GetLabelBrushes(brush.Color);
 
             // Draw text if enough space
             if (rect.Width > 50 && rect.Height > 24)
@@ -273,7 +288,7 @@ public class TreemapControl : FrameworkElement
                     System.Windows.FlowDirection.LeftToRight,
                     LabelTypeface,
                     rect.Height > 45 ? 12 : 11,
-                    Brushes.White,
+                    labelBrush,
                     pixelsPerDip)
                 {
                     MaxTextWidth = Math.Max(10, rect.Width - 8),
@@ -281,7 +296,10 @@ public class TreemapControl : FrameworkElement
                     Trimming = TextTrimming.CharacterEllipsis
                 };
 
-                dc.DrawText(ftName, new Point(rect.X + 4, rect.Y + 3));
+                // Ancora o texto em pixels inteiros: posições fracionárias do layout borram os glifos
+                double textX = SnapToPixel(rect.X + 4, dpi.DpiScaleX);
+                double textY = SnapToPixel(rect.Y + 3, dpi.DpiScaleY);
+                dc.DrawText(ftName, new Point(textX, textY));
 
                 if (rect.Height > 42)
                 {
@@ -291,7 +309,7 @@ public class TreemapControl : FrameworkElement
                         System.Windows.FlowDirection.LeftToRight,
                         SubLabelTypeface,
                         10,
-                        new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
+                        subLabelBrush,
                         pixelsPerDip)
                     {
                         MaxTextWidth = Math.Max(10, rect.Width - 8),
@@ -299,11 +317,14 @@ public class TreemapControl : FrameworkElement
                         Trimming = TextTrimming.CharacterEllipsis
                     };
 
-                    dc.DrawText(ftSize, new Point(rect.X + 4, rect.Y + 3 + ftName.Height));
+                    dc.DrawText(ftSize, new Point(textX, SnapToPixel(textY + ftName.Height, dpi.DpiScaleY)));
                 }
             }
         }
     }
+
+    private static double SnapToPixel(double value, double dpiScale) =>
+        Math.Round(value * dpiScale) / dpiScale;
 
     private void RenderSelection()
     {
@@ -326,40 +347,38 @@ public class TreemapControl : FrameworkElement
             var selected = _layoutItems.FirstOrDefault(x => x.Item == SelectedNodeIndex.Value);
             if (selected != null && selected.Rect.Width > 2 && selected.Rect.Height > 2)
             {
-                var fill = new SolidColorBrush(Color.FromArgb(40, 96, 205, 255));
-                dc.DrawRectangle(fill, SelectionPen, selected.Rect);
+                var r = selected.Rect;
+                r.Inflate(-1, -1);
+                dc.DrawRectangle(SelectionFill, SelectionOuterPen, r);
+                dc.DrawRectangle(null, SelectionPen, r);
             }
         }
     }
 
-    private static Brush GetBrushForCategory(FileCategory category)
+    private void OnAccentChanged()
     {
-        if (BrushCache.TryGetValue(category, out var cached))
+        RenderTreemap();
+        RenderSelection();
+    }
+
+    // Tema monocromático: cada categoria é um tom da cor de destaque (ver ThemeService)
+    private static SolidColorBrush GetBrushForCategory(FileCategory category) =>
+        ThemeService.GetCategoryBrush(category);
+
+    // Texto legível sobre o tom do bloco: claro em tons escuros, escuro em tons claros
+    private static readonly Dictionary<Color, (Brush Main, Brush Sub)> LabelBrushCache = new();
+
+    private static (Brush Main, Brush Sub) GetLabelBrushes(Color background)
+    {
+        if (LabelBrushCache.TryGetValue(background, out var cached))
             return cached;
 
-        var meta = CategoryClassifier.GetMetadata(category);
-        Color color = ParseHexColor(meta.ColorHex);
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        BrushCache[category] = brush;
-        return brush;
-    }
-
-    private static Color ParseHexColor(string hex)
-    {
-        try
-        {
-            hex = hex.TrimStart('#');
-            if (hex.Length == 6)
-            {
-                byte r = byte.Parse(hex[..2], NumberStyles.HexNumber);
-                byte g = byte.Parse(hex[2..4], NumberStyles.HexNumber);
-                byte b = byte.Parse(hex[4..6], NumberStyles.HexNumber);
-                return Color.FromRgb(r, g, b);
-            }
-        }
-        catch { }
-        return Color.FromRgb(100, 116, 139);
+        var fg = ThemeService.GetReadableForeground(background);
+        var pair = (
+            (Brush)ThemeService.CreateFrozenBrush(fg),
+            (Brush)ThemeService.CreateFrozenBrush(Color.FromArgb(190, fg.R, fg.G, fg.B)));
+        LabelBrushCache[background] = pair;
+        return pair;
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -468,10 +487,10 @@ public class TreemapControl : FrameworkElement
         _toolTipDetails.Text = details;
 
         var badges = new List<string>();
-        if (node.IsCloudPlaceholder) badges.Add("☁ Nuvem (OneDrive)");
-        if (node.IsCompressed) badges.Add("🗜 Comprimido NTFS/WOF");
-        if (node.IsSparse) badges.Add("⚡ Esparso");
-        if (node.IsProtected) badges.Add("🔒 Protegido Sistema");
+        if (node.IsCloudPlaceholder) badges.Add("Nuvem (OneDrive)");
+        if (node.IsCompressed) badges.Add("Comprimido NTFS/WOF");
+        if (node.IsSparse) badges.Add("Esparso");
+        if (node.IsProtected) badges.Add("Protegido Sistema");
 
         _toolTipBadges.Text = badges.Count > 0 ? string.Join(" • ", badges) : string.Empty;
         _toolTipBadges.Visibility = badges.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

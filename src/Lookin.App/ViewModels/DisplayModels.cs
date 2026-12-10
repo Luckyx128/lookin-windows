@@ -38,10 +38,10 @@ public sealed partial class ScanNodeDisplayItem : ObservableObject
         get
         {
             var list = new List<string>();
-            if (IsCloud) list.Add("☁ Nuvem");
-            if (IsCompressed) list.Add("🗜 Comprimido");
-            if (IsSparse) list.Add("⚡ Esparso");
-            if (IsProtected) list.Add("🔒 Protegido");
+            if (IsCloud) list.Add("Nuvem");
+            if (IsCompressed) list.Add("Comprimido");
+            if (IsSparse) list.Add("Esparso");
+            if (IsProtected) list.Add("Protegido");
             return string.Join(" ", list);
         }
     }

@@ -37,12 +37,10 @@ public class CategoryToColorConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Tema monocromático: cada categoria é um tom da cor de destaque
         if (value is FileCategory cat)
-        {
-            var meta = CategoryClassifier.GetMetadata(cat);
-            return (SolidColorBrush)new BrushConverter().ConvertFromString(meta.ColorHex)!;
-        }
-        return Brushes.Gray;
+            return Lookin.App.Services.ThemeService.GetCategoryBrush(cat);
+        return Lookin.App.Services.ThemeService.GetCategoryBrush(FileCategory.Other);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
@@ -52,16 +50,11 @@ public class AlertSeverityToColorConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is AlertSeverity sev)
-        {
-            return sev switch
-            {
-                AlertSeverity.Critical => new SolidColorBrush(Color.FromRgb(239, 68, 68)),   // Vermelho
-                AlertSeverity.Warning => new SolidColorBrush(Color.FromRgb(245, 158, 11)),  // Âmbar
-                _ => new SolidColorBrush(Color.FromRgb(56, 189, 248))                       // Azul
-            };
-        }
-        return Brushes.Gray;
+        // Tema monocromático: alertas usam o destaque; informativos ficam em cinza neutro.
+        // A gravidade continua distinguível pelo ícone (Dismiss / Warning / Info).
+        return value is AlertSeverity.Critical or AlertSeverity.Warning
+            ? Lookin.App.Services.ThemeService.AccentBrush
+            : Lookin.App.Services.ThemeService.CreateFrozenBrush(Color.FromRgb(0x73, 0x73, 0x73));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
@@ -75,15 +68,28 @@ public class AlertSeverityToIconConverter : IValueConverter
         {
             return sev switch
             {
-                AlertSeverity.Critical => "❌",
-                AlertSeverity.Warning => "⚠",
-                _ => "ℹ"
+                AlertSeverity.Critical => Wpf.Ui.Controls.SymbolRegular.DismissCircle24,
+                AlertSeverity.Warning => Wpf.Ui.Controls.SymbolRegular.Warning24,
+                _ => Wpf.Ui.Controls.SymbolRegular.Info24
             };
         }
-        return "ℹ";
+        return Wpf.Ui.Controls.SymbolRegular.Info24;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
+}
+
+/// <summary>True quando todos os valores têm a mesma representação textual (ex.: aba ativa == CommandParameter).</summary>
+public class EqualsMultiConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Length < 2) return false;
+        var first = values[0]?.ToString();
+        return values.Skip(1).All(v => string.Equals(first, v?.ToString(), StringComparison.Ordinal));
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }
 
 public class InverseBooleanConverter : IValueConverter

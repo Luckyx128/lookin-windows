@@ -8,7 +8,7 @@
              xmlns:vm="clr-namespace:Lookin.App.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance vm:MonitorViewModel}"
-             Foreground="#E2E8F0"
+             Foreground="{DynamicResource LkTextBodyBrush}"
              Background="Transparent">
 
     <UserControl.Resources>
@@ -31,35 +31,35 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Vigia &amp; Central de Alertas" FontSize="26" FontWeight="SemiBold" Foreground="#F8FAFC" />
-                        <TextBlock Text="Monitoramento inteligente de pastas, limites de capacidade e detecção de crescimento repentino" FontSize="13" Foreground="#94A3B8" Margin="0,4,0,0" />
+                        <TextBlock Text="Vigia &amp; Central de Alertas" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                        <TextBlock Text="Monitoramento inteligente de pastas, limites de capacidade e detecção de crescimento repentino" FontSize="13" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:Button Content="🔔 Testar Toast do Windows"
+                        <ui:Button Content="Testar Toast do Windows" Icon="{ui:SymbolIcon Alert24}"
                                    Command="{Binding TestToastCommand}"
                                    Appearance="Secondary" Padding="14,8" Margin="0,0,10,0" />
-                        <ui:Button Content="+ Nova Regra de Vigia"
+                        <ui:Button Content="Nova Regra de Vigia" Icon="{ui:SymbolIcon Add24}"
                                    Command="{Binding OpenNewRuleDialogCommand}"
                                    Appearance="Primary" Padding="14,8" />
                     </StackPanel>
                 </Grid>
 
                 <!-- Status de Notificação -->
-                <TextBlock Text="{Binding StatusMessage}" Foreground="#38BDF8" FontSize="12" Margin="0,0,0,14"
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource LkAccentBrush}" FontSize="12" Margin="0,0,0,14"
                            Visibility="{Binding StatusMessage, Converter={StaticResource FlexVis}}" />
 
                 <!-- SEÇÃO 1: CENTRAL DE ALERTAS PENDENTES -->
-                <TextBlock Text="ALERTAS ATIVOS DO SISTEMA" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+                <TextBlock Text="ALERTAS ATIVOS DO SISTEMA" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+                <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                     <StackPanel>
                         <TextBlock Text="Nenhum alerta pendente no momento. Seus discos estão dentro dos parâmetros operacionais normais."
-                                   Foreground="#94A3B8" FontStyle="Italic" FontSize="13"
+                                   Foreground="{DynamicResource LkTextSecondaryBrush}" FontStyle="Italic" FontSize="13"
                                    Visibility="{Binding Alerts.Count, Converter={StaticResource FlexVis}, ConverterParameter=Inverse}" />
 
                         <ItemsControl ItemsSource="{Binding Alerts}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#0F172A" BorderBrush="{Binding Severity, Converter={StaticResource SevToColor}}"
+                                    <Border Background="{DynamicResource LkSurface0Brush}" BorderBrush="{Binding Severity, Converter={StaticResource SevToColor}}"
                                             BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -72,19 +72,19 @@
                                             <Border Width="36" Height="36" CornerRadius="18"
                                                     Background="{Binding Severity, Converter={StaticResource SevToColor}}"
                                                     VerticalAlignment="Top" Margin="0,0,16,0">
-                                                <TextBlock Text="{Binding Severity, Converter={StaticResource SevToIcon}}"
-                                                           FontSize="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <ui:SymbolIcon Symbol="{Binding Severity, Converter={StaticResource SevToIcon}}" Filled="True"
+                                                               FontSize="20" Foreground="{DynamicResource LkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
 
                                             <!-- Informações do Alerta -->
                                             <StackPanel Grid.Column="1">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
                                                     <TextBlock Text="{Binding ImpactBytes, Converter={StaticResource BytesToStr}, StringFormat=' • Impacto: {0}'}"
-                                                               FontSize="13" Foreground="#F59E0B" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                               FontSize="13" Foreground="{DynamicResource LkAccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Message}" FontSize="13" Foreground="#CBD5E1" Margin="0,4,0,4" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding TargetPath, StringFormat='Alvo: {0}'}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Message}" FontSize="13" Foreground="{DynamicResource LkTextBodyBrush}" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding TargetPath, StringFormat='Alvo: {0}'}" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" TextTrimming="CharacterEllipsis" />
 
                                                 <!-- Mini-lista de itens casados se houver -->
                                                 <ItemsControl ItemsSource="{Binding MatchedItems}" Margin="0,8,0,0">
@@ -96,9 +96,9 @@
                                                                     <ColumnDefinition Width="80" />
                                                                     <ColumnDefinition Width="80" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
-                                                                <TextBlock Grid.Column="1" Text="{Binding SizeBytes, Converter={StaticResource BytesToStr}}" FontSize="12" Foreground="#38BDF8" HorizontalAlignment="Right" FontFamily="Consolas, Segoe UI" />
-                                                                <TextBlock Grid.Column="2" Text="{Binding AgeDays, StringFormat='{}{0} dias'}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right" />
+                                                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding SizeBytes, Converter={StaticResource BytesToStr}}" FontSize="12" Foreground="{DynamicResource LkAccentBrush}" HorizontalAlignment="Right" FontFamily="Consolas, Segoe UI" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding AgeDays, StringFormat='{}{0} dias'}" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" HorizontalAlignment="Right" />
                                                             </Grid>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -107,22 +107,26 @@
 
                                             <!-- Ações Rápidas de 1 Clique -->
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
-                                                <ui:Button Content="🗑 Limpar p/ Lixeira"
+                                                <ui:Button Content="Limpar p/ Lixeira" Icon="{ui:SymbolIcon Delete24}"
+                                                           HorizontalContentAlignment="Left"
                                                            Command="{Binding DataContext.CleanAlertItemsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            CommandParameter="{Binding}"
-                                                           Appearance="Danger" Width="170" Margin="0,0,0,6" />
+                                                           Appearance="Primary" Width="170" Margin="0,0,0,6" />
 
-                                                <ui:Button Content="📁 Abrir Pasta"
+                                                <ui:Button Content="Abrir Pasta" Icon="{ui:SymbolIcon FolderOpen24}"
+                                                           HorizontalContentAlignment="Left"
                                                            Command="{Binding DataContext.OpenAlertFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            CommandParameter="{Binding}"
                                                            Appearance="Secondary" Width="170" Margin="0,0,0,6" />
 
-                                                <ui:Button Content="⏰ Ignorar 30 dias"
+                                                <ui:Button Content="Ignorar 30 dias" Icon="{ui:SymbolIcon ClockAlarm24}"
+                                                           HorizontalContentAlignment="Left"
                                                            Command="{Binding DataContext.SnoozeAlertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            CommandParameter="{Binding}"
                                                            Appearance="Secondary" Width="170" Margin="0,0,0,6" />
 
-                                                <ui:Button Content="✓ Arquivar"
+                                                <ui:Button Content="Arquivar" Icon="{ui:SymbolIcon Checkmark24}"
+                                                           HorizontalContentAlignment="Left"
                                                            Command="{Binding DataContext.AcknowledgeAlertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            CommandParameter="{Binding}"
                                                            Appearance="Transparent" Width="170" />
@@ -136,8 +140,8 @@
                 </Border>
 
                 <!-- SEÇÃO 2: REGRAS DE VIGIA (WATCH RULES) -->
-                <TextBlock Text="REGRAS DE VIGILÂNCIA CONFIGURADAS" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+                <TextBlock Text="REGRAS DE VIGILÂNCIA CONFIGURADAS" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+                <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                     <ItemsControl ItemsSource="{Binding WatchRules}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -152,21 +156,21 @@
                                     <!-- Nome e Pasta -->
                                     <StackPanel VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="#F8FAFC" />
-                                            <Border Background="#334155" CornerRadius="4" Padding="6,1" Margin="8,0,0,0"
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                                            <Border Background="{DynamicResource LkBorderBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0"
                                                     Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="Padrão" FontSize="10" Foreground="#94A3B8" />
+                                                <TextBlock Text="Padrão" FontSize="10" Foreground="{DynamicResource LkTextSecondaryBrush}" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding FolderPath}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding FolderPath}" FontSize="11" Foreground="{DynamicResource LkTextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                                     </StackPanel>
 
                                     <!-- Condição -->
-                                    <TextBlock Grid.Column="1" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource LkAccentBrush}" VerticalAlignment="Center"
                                                Text="{Binding MaxAgeDays, StringFormat='&gt; {0} dias'}" />
 
                                     <!-- Tamanho Mínimo -->
-                                    <TextBlock Grid.Column="2" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI"
+                                    <TextBlock Grid.Column="2" FontSize="12" Foreground="{DynamicResource LkTextBodyBrush}" VerticalAlignment="Center" FontFamily="Consolas, Segoe UI"
                                                Text="{Binding MinFileSizeBytes, Converter={StaticResource BytesToStr}, StringFormat='&gt;= {0}'}" />
 
                                     <!-- Ações da Regra -->
@@ -182,7 +186,7 @@
                                         <ui:Button Content="Excluir"
                                                    Command="{Binding DataContext.DeleteRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                    CommandParameter="{Binding}"
-                                                   Appearance="Danger" Padding="10,4" />
+                                                   Appearance="Primary" Padding="10,4" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -191,14 +195,14 @@
                 </Border>
 
                 <!-- SEÇÃO 3: QUEM CRESCEU? (FOLDER GROWTH DELTA) -->
-                <TextBlock Text="DETECÇÃO DE CRESCIMENTO REPENTINO (QUEM CRESCEU?)" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20">
+                <TextBlock Text="DETECÇÃO DE CRESCIMENTO REPENTINO (QUEM CRESCEU?)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+                <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
                     <StackPanel>
                         <TextBlock Text="Compara automaticamente as pastas entre medições históricas para identificar expansões incomuns."
-                                   FontSize="12" Foreground="#94A3B8" Margin="0,0,0,14" />
+                                   FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Nenhum histórico comparativo disponível ainda. Execute varreduras regulares para medir o crescimento."
-                                   Foreground="#64748B" FontStyle="Italic" FontSize="13"
+                                   Foreground="{DynamicResource LkTextMutedBrush}" FontStyle="Italic" FontSize="13"
                                    Visibility="{Binding GrowthDeltas.Count, Converter={StaticResource FlexVis}, ConverterParameter=Inverse}" />
 
                         <DataGrid ItemsSource="{Binding GrowthDeltas}"
@@ -216,7 +220,7 @@
                                 <DataGridTextColumn Header="Delta de Crescimento" Binding="{Binding DeltaBytes, Converter={StaticResource BytesToStr}, StringFormat='+{0}', Mode=OneWay}" Width="140">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#EF4444" />
+                                            <Setter Property="Foreground" Value="{DynamicResource LkAccentBrush}" />
                                             <Setter Property="FontWeight" Value="SemiBold" />
                                             <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
                                         </Style>
@@ -231,19 +235,19 @@
         </ScrollViewer>
 
         <!-- Diálogo Modal: Criar / Editar Regra de Vigia -->
-        <Grid Background="#80000000" Visibility="{Binding IsRuleEditorOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="#1E293B" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="12"
+        <Grid Background="{DynamicResource LkOverlayBrush}" Visibility="{Binding IsRuleEditorOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkAccentBrush}" BorderThickness="1" CornerRadius="12"
                     Width="520" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
                 <StackPanel>
-                    <TextBlock Text="Configurar Regra de Vigilância" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,16" />
+                    <TextBlock Text="Configurar Regra de Vigilância" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource LkTextPrimaryBrush}" Margin="0,0,0,16" />
 
                     <!-- Nome -->
-                    <TextBlock Text="Nome da Regra:" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditorRuleName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" Height="32" />
+                    <TextBlock Text="Nome da Regra:" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding EditorRuleName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
 
                     <!-- Pasta -->
-                    <TextBlock Text="Caminho da Pasta a Vigiar:" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditorFolderPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" Height="32" />
+                    <TextBlock Text="Caminho da Pasta a Vigiar:" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding EditorFolderPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
 
                     <!-- Idade em Dias -->
                     <Grid Margin="0,0,0,12">
@@ -254,19 +258,19 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Dias sem modificação:" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4" />
-                            <TextBox Text="{Binding EditorMaxAgeDays, UpdateSourceTrigger=PropertyChanged}" Height="32" />
+                            <TextBlock Text="Dias sem modificação:" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding EditorMaxAgeDays, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Tamanho Mínimo (MB):" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4" />
-                            <TextBox Text="{Binding EditorMinFileMb, UpdateSourceTrigger=PropertyChanged}" Height="32" />
+                            <TextBlock Text="Tamanho Mínimo (MB):" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding EditorMinFileMb, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
                     </Grid>
 
                     <!-- Extensões -->
-                    <TextBlock Text="Filtros de Extensão (separados por vírgula ou vazio para todos):" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4" />
-                    <TextBox Text="{Binding EditorExtensions, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,20" Height="32" />
+                    <TextBlock Text="Filtros de Extensão (separados por vírgula ou vazio para todos):" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding EditorExtensions, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,20" />
 
                     <!-- Botões -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

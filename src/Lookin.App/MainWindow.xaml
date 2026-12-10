@@ -6,6 +6,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:Lookin.App.ViewModels"
         xmlns:views="clr-namespace:Lookin.App.Views"
+        xmlns:conv="clr-namespace:Lookin.App.Converters"
         mc:Ignorable="d"
         Title="Lookin - Análise Inteligente de Disco"
         Width="1360"
@@ -13,11 +14,66 @@
         MinWidth="1024"
         MinHeight="680"
         WindowStartupLocation="CenterScreen"
-        Background="#0B132B"
-        Foreground="#F8FAFC">
+        Background="{DynamicResource LkBgBrush}"
+        Foreground="{DynamicResource LkTextPrimaryBrush}"
+        WindowBackdropType="None"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed"
+        RenderOptions.ClearTypeHint="Enabled">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:EqualsMultiConverter x:Key="EqualsMulti" />
+
+        <!-- Item de navegação lateral: ícone Fluent + texto; ativo quando CurrentPageTag == CommandParameter -->
+        <Style x:Key="NavItemStyle" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="NavTabs" />
+            <Setter Property="Command" Value="{Binding NavigateToCommand}" />
+            <Setter Property="Foreground" Value="{DynamicResource LkTextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="12,9" Margin="0,0,0,4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon x:Name="Icon" Symbol="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontSize="18" Foreground="{TemplateBinding Foreground}"
+                                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource LkSurface1Brush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource LkTextBodyBrush}" />
+                            </Trigger>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource EqualsMulti}">
+                                        <Binding Path="CurrentPageTag" />
+                                        <!-- Em ControlTemplate.Triggers o binding já roda no próprio controle: Self, não TemplatedParent -->
+                                        <Binding Path="CommandParameter" RelativeSource="{RelativeSource Self}" />
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource LkSurface1Brush}" />
+                                <Setter TargetName="Icon" Property="Filled" Value="True" />
+                                <Setter Property="Foreground" Value="{DynamicResource LkAccentBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -37,7 +93,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar Lateral Fluente -->
-            <Border Grid.Column="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource LkSurface0Brush}" BorderBrush="{DynamicResource LkSurface1Brush}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" /> <!-- Logo/Brand -->
@@ -48,150 +104,57 @@
                     <!-- Marca Lookin -->
                     <StackPanel Grid.Row="0" Margin="20,18,20,24">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="32" Height="32" CornerRadius="8" Background="#38BDF8" Margin="0,0,10,0">
-                                <TextBlock Text="L" FontWeight="Bold" FontSize="18" Foreground="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource LkAccentBrush}" Margin="0,0,10,0">
+                                <TextBlock Text="L" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource LkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel>
-                                <TextBlock Text="LOOKIN" FontWeight="Bold" FontSize="16" Foreground="#F8FAFC" />
-                                <TextBlock Text="Disk Intelligence" FontSize="10" Foreground="#38BDF8" FontWeight="SemiBold" />
+                                <TextBlock Text="LOOKIN" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                                <TextBlock Text="Disk Intelligence" FontSize="10" Foreground="{DynamicResource LkAccentBrush}" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
 
                     <!-- Lista de Abas de Navegação -->
                     <StackPanel Grid.Row="1" Margin="12,0,12,0">
-                        <!-- Dashboard -->
-                        <RadioButton GroupName="NavTabs" Content="📊  Visão Geral"
-                                     Command="{Binding NavigateToCommand}" CommandParameter="Dashboard"
-                                     Style="{x:Null}">
-                            <RadioButton.Template>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,10" Margin="0,0,0,4" Cursor="Hand">
-                                        <TextBlock Text="{TemplateBinding Content}" FontSize="13" FontWeight="Medium" Foreground="#94A3B8" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentPageTag}" Value="Dashboard">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                            <Setter Property="Foreground" Value="#38BDF8" />
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </RadioButton.Template>
+                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Visão Geral"
+                                     CommandParameter="Dashboard" Tag="{x:Static ui:SymbolRegular.DataPie24}" />
+
+                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Explorador Treemap"
+                                     CommandParameter="Explorer" Tag="{x:Static ui:SymbolRegular.DataTreemap24}" />
+
+                        <RadioButton Style="{StaticResource NavItemStyle}"
+                                     CommandParameter="Monitor" Tag="{x:Static ui:SymbolRegular.ShieldCheckmark24}">
+                            <Grid>
+                                <TextBlock Text="Vigia &amp; Alertas" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource LkAccentBrush}" CornerRadius="10" Padding="6,1"
+                                        Visibility="{Binding UnreadAlertsCount, Converter={StaticResource FlexVis}}">
+                                    <TextBlock Text="{Binding UnreadAlertsCount}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkOnAccentBrush}" />
+                                </Border>
+                            </Grid>
                         </RadioButton>
 
-                        <!-- Explorador -->
-                        <RadioButton GroupName="NavTabs" Content="🗺  Explorador Treemap"
-                                     Command="{Binding NavigateToCommand}" CommandParameter="Explorer"
-                                     Style="{x:Null}">
-                            <RadioButton.Template>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,10" Margin="0,0,0,4" Cursor="Hand">
-                                        <TextBlock Text="{TemplateBinding Content}" FontSize="13" FontWeight="Medium" Foreground="#94A3B8" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentPageTag}" Value="Explorer">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                            <Setter Property="Foreground" Value="#38BDF8" />
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </RadioButton.Template>
-                        </RadioButton>
+                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Limpeza &amp; Space Hogs"
+                                     CommandParameter="Cleanup" Tag="{x:Static ui:SymbolRegular.Broom24}" />
 
-                        <!-- Vigia & Alertas -->
-                        <RadioButton GroupName="NavTabs"
-                                     Command="{Binding NavigateToCommand}" CommandParameter="Monitor"
-                                     Style="{x:Null}">
-                            <RadioButton.Template>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,10" Margin="0,0,0,4" Cursor="Hand">
-                                        <Grid>
-                                            <TextBlock Text="🛡  Vigia &amp; Alertas" FontSize="13" FontWeight="Medium" Foreground="#94A3B8" />
-                                            <Border HorizontalAlignment="Right" Background="#F59E0B" CornerRadius="10" Padding="6,1"
-                                                    Visibility="{Binding UnreadAlertsCount, Converter={StaticResource FlexVis}}">
-                                                <TextBlock Text="{Binding UnreadAlertsCount}" FontSize="11" FontWeight="Bold" Foreground="#0F172A" />
-                                            </Border>
-                                        </Grid>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentPageTag}" Value="Monitor">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                            <Setter Property="Foreground" Value="#38BDF8" />
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </RadioButton.Template>
-                        </RadioButton>
-
-                        <!-- Limpeza Rápida -->
-                        <RadioButton GroupName="NavTabs" Content="🧹  Limpeza &amp; Space Hogs"
-                                     Command="{Binding NavigateToCommand}" CommandParameter="Cleanup"
-                                     Style="{x:Null}">
-                            <RadioButton.Template>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,10" Margin="0,0,0,4" Cursor="Hand">
-                                        <TextBlock Text="{TemplateBinding Content}" FontSize="13" FontWeight="Medium" Foreground="#94A3B8" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentPageTag}" Value="Cleanup">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                            <Setter Property="Foreground" Value="#38BDF8" />
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </RadioButton.Template>
-                        </RadioButton>
-
-                        <!-- Configurações -->
-                        <RadioButton GroupName="NavTabs" Content="⚙  Configurações"
-                                     Command="{Binding NavigateToCommand}" CommandParameter="Settings"
-                                     Style="{x:Null}">
-                            <RadioButton.Template>
-                                <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,10" Margin="0,0,0,4" Cursor="Hand">
-                                        <TextBlock Text="{TemplateBinding Content}" FontSize="13" FontWeight="Medium" Foreground="#94A3B8" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentPageTag}" Value="Settings">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                            <Setter Property="Foreground" Value="#38BDF8" />
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </RadioButton.Template>
-                        </RadioButton>
+                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Configurações"
+                                     CommandParameter="Settings" Tag="{x:Static ui:SymbolRegular.Settings24}" />
                     </StackPanel>
 
-                    <!-- Rodapé da Barra Lateral -->
-                    <Border Grid.Row="2" Background="#0B132B" Padding="16,14" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
+<!-- Rodapé da Barra Lateral -->
+                    <Border Grid.Row="2" Background="{DynamicResource LkBgBrush}" Padding="16,14" BorderBrush="{DynamicResource LkSurface1Brush}" BorderThickness="0,1,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <Border Width="8" Height="8" CornerRadius="4" Background="#10B981" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Monitor Residente Ativo" FontSize="11" FontWeight="Medium" Foreground="#94A3B8" />
+                                <Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource LkAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Monitor Residente Ativo" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource LkTextSecondaryBrush}" />
                             </StackPanel>
-                            <TextBlock Text="Bandeja do Sistema OK" FontSize="10" Foreground="#64748B" Margin="16,2,0,0" />
+                            <TextBlock Text="Bandeja do Sistema OK" FontSize="10" Foreground="{DynamicResource LkTextMutedBrush}" Margin="16,2,0,0" />
                         </StackPanel>
                     </Border>
                 </Grid>
             </Border>
 
             <!-- Área de Conteúdo da Página Selecionada -->
-            <Border Grid.Column="1" Background="#0B132B">
+            <Border Grid.Column="1" Background="{DynamicResource LkBgBrush}">
                 <ContentControl Content="{Binding CurrentPageViewModel}">
                     <ContentControl.Resources>
                         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">

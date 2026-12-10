@@ -8,6 +8,9 @@
     <Nullable>enable</Nullable>
     <Platforms>x64;AnyCPU</Platforms>
     <ApplicationIcon>Assets\lookin.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- App é WPF (WinForms só para o NotifyIcon): DPI via manifest é o correto aqui -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />

@@ -67,6 +67,9 @@ public sealed record MonitorSettings(
     DriveThresholdSettings Thresholds = null!)
 {
     public DriveThresholdSettings Thresholds { get; init; } = Thresholds ?? new DriveThresholdSettings();
+
+    /// <summary>Cor de destaque do tema monocromático (#RRGGBB). Branco por padrão.</summary>
+    public string AccentColorHex { get; init; } = "#FFFFFF";
 }
 
 public sealed record DriveSnapshotRecord(

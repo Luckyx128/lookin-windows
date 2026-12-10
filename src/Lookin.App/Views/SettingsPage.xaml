@@ -8,12 +8,13 @@
              xmlns:vm="clr-namespace:Lookin.App.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance vm:SettingsViewModel}"
-             Foreground="#E2E8F0"
+             Foreground="{DynamicResource LkTextBodyBrush}"
              Background="Transparent">
 
     <UserControl.Resources>
         <conv:BytesToStringConverter x:Key="BytesToStr" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:EqualsMultiConverter x:Key="EqualsMulti" />
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -26,8 +27,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Configurações do Lookin" FontSize="26" FontWeight="SemiBold" Foreground="#F8FAFC" />
-                    <TextBlock Text="Preferências do sistema, vigilância em segundo plano e arquitetura de disco" FontSize="13" Foreground="#94A3B8" Margin="0,4,0,0" />
+                    <TextBlock Text="Configurações do Lookin" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                    <TextBlock Text="Preferências do sistema, vigilância em segundo plano e arquitetura de disco" FontSize="13" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <ui:Button Grid.Column="1" Content="Salvar Alterações"
                            Command="{Binding SaveSettingsCommand}"
@@ -35,51 +36,111 @@
             </Grid>
 
             <!-- Mensagem de Status -->
-            <TextBlock Text="{Binding StatusMessage}" Foreground="#38BDF8" FontSize="12" Margin="0,0,0,14"
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource LkAccentBrush}" FontSize="12" Margin="0,0,0,14"
                        Visibility="{Binding StatusMessage, Converter={StaticResource FlexVis}}" />
 
+            <!-- SEÇÃO 0: APARÊNCIA (tema monocromático) -->
+            <TextBlock Text="APARÊNCIA" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                        <TextBlock Text="Cor de Destaque" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                        <TextBlock Text="O Lookin usa uma base em tons de cinza e uma única cor de destaque. A troca é aplicada na hora e fica salva."
+                                   FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding AccentOptions}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Hex}" ToolTip="{Binding Name}"
+                                        AutomationProperties.Name="{Binding Name}"
+                                        Cursor="Hand" Margin="2,0" FocusVisualStyle="{x:Null}">
+                                    <Button.Template>
+                                        <!-- Opção só em texto (sem amostra de cor): selecionada = borda + texto claro em negrito -->
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Chip" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                                    CornerRadius="6" Padding="10,5">
+                                                <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="13"
+                                                           Foreground="{DynamicResource LkTextSecondaryBrush}" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource LkTextPrimaryBrush}" />
+                                                    <Setter TargetName="Chip" Property="Background" Value="{DynamicResource LkSurface0Brush}" />
+                                                </Trigger>
+                                                <DataTrigger Value="True">
+                                                    <DataTrigger.Binding>
+                                                        <MultiBinding Converter="{StaticResource EqualsMulti}">
+                                                            <Binding Path="Hex" />
+                                                            <Binding Path="DataContext.SelectedAccentHex" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                        </MultiBinding>
+                                                    </DataTrigger.Binding>
+                                                    <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource LkTextSecondaryBrush}" />
+                                                    <Setter TargetName="Chip" Property="Background" Value="{DynamicResource LkSurface0Brush}" />
+                                                    <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource LkTextPrimaryBrush}" />
+                                                    <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
             <!-- SEÇÃO 1: COMPORTAMENTO E BANDEJA -->
-            <TextBlock Text="INICIALIZAÇÃO &amp; COMPORTAMENTO" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+            <TextBlock Text="INICIALIZAÇÃO &amp; COMPORTAMENTO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                 <StackPanel>
                     <!-- Iniciar com o Windows -->
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Iniciar com o Windows" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Inicia o Lookin minimizado na Bandeja do Sistema ao fazer login." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Iniciar com o Windows" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Inicia o Lookin minimizado na Bandeja do Sistema ao fazer login." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
                     </Grid>
 
-                    <Separator Background="#334155" Margin="0,12" />
+                    <Separator Background="{DynamicResource LkBorderBrush}" Margin="0,12" />
 
                     <!-- Minimizar para a Bandeja -->
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Minimizar para a Bandeja do Sistema ao Fechar" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Ao clicar no 'X' da janela, o Lookin continua em segundo plano exibindo o ícone na área de notificação." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Minimizar para a Bandeja do Sistema ao Fechar" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Ao clicar no 'X' da janela, o Lookin continua em segundo plano exibindo o ícone na área de notificação." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding MinimizeToTrayOnClose, Mode=TwoWay}" />
                     </Grid>
 
-                    <Separator Background="#334155" Margin="0,12" />
+                    <Separator Background="{DynamicResource LkBorderBrush}" Margin="0,12" />
 
                     <!-- Notificações Toast -->
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Notificações Toast Nativas do Windows 11" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Exibe notificações na Central de Ações do Windows quando um disco atingir limite crítico ou pastas crescerem subitamente." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Notificações Toast Nativas do Windows 11" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Exibe notificações na Central de Ações do Windows quando um disco atingir limite crítico ou pastas crescerem subitamente." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding EnableToastNotifications, Mode=TwoWay}" />
                     </Grid>
 
-                    <Separator Background="#334155" Margin="0,12" />
+                    <Separator Background="{DynamicResource LkBorderBrush}" Margin="0,12" />
 
                     <!-- Lixeira por Padrão -->
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Sempre Usar a Lixeira do Windows (SHFileOperationW)" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Garante que todas as exclusões possam ser desfeitas caso necessário, bloqueando exclusões permanentes acidentais." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Sempre Usar a Lixeira do Windows (SHFileOperationW)" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Garante que todas as exclusões possam ser desfeitas caso necessário, bloqueando exclusões permanentes acidentais." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding DefaultDeleteToRecycleBin, Mode=TwoWay}" />
                     </Grid>
@@ -87,58 +148,58 @@
             </Border>
 
             <!-- SEÇÃO 2: INTERVALOS DE MONITORAMENTO -->
-            <TextBlock Text="INTERVALOS DE MONITORAMENTO EM SEGUNDO PLANO" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+            <TextBlock Text="INTERVALOS DE MONITORAMENTO EM SEGUNDO PLANO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                 <StackPanel>
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Verificação de Capacidade dos Discos" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Frequência com que o Lookin consulta o espaço livre de todas as unidades conectadas." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Verificação de Capacidade dos Discos" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Frequência com que o Lookin consulta o espaço livre de todas as unidades conectadas." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBox Text="{Binding DiskCheckIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Width="50" Height="30" TextAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Text="minutos" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding DiskCheckIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Width="64" TextAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="minutos" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
 
-                    <Separator Background="#334155" Margin="0,12" />
+                    <Separator Background="{DynamicResource LkBorderBrush}" Margin="0,12" />
 
                     <Grid Margin="0,6">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Avaliação de Pastas Vigiadas (Downloads e Regras)" FontWeight="SemiBold" FontSize="14" Foreground="#F8FAFC" />
-                            <TextBlock Text="Frequência com que as regras de idade de arquivos e limites de pastas são reavaliadas." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <TextBlock Text="Avaliação de Pastas Vigiadas (Downloads e Regras)" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource LkTextPrimaryBrush}" />
+                            <TextBlock Text="Frequência com que as regras de idade de arquivos e limites de pastas são reavaliadas." FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBox Text="{Binding FolderWatchIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Width="50" Height="30" TextAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Text="minutos" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding FolderWatchIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" Width="64" TextAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="minutos" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
                 </StackPanel>
             </Border>
 
             <!-- SEÇÃO 3: TOTAL DE ESPAÇO LIBERADO -->
-            <TextBlock Text="HISTÓRICO DE ECONOMIA" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+            <TextBlock Text="HISTÓRICO DE ECONOMIA" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,24">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Width="44" Height="44" CornerRadius="22" Background="#0F172A" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="🌱" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource LkSurface0Brush}" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <ui:SymbolIcon Symbol="LeafOne24" FontSize="22" Foreground="{DynamicResource LkAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Total de Espaço Liberado com Sucesso pelo Lookin" FontSize="12" Foreground="#94A3B8" />
-                        <TextBlock Text="{Binding FormattedTotalFreedSpace}" FontSize="22" FontWeight="Bold" Foreground="#10B981" FontFamily="Consolas, Segoe UI" />
+                        <TextBlock Text="Total de Espaço Liberado com Sucesso pelo Lookin" FontSize="12" Foreground="{DynamicResource LkTextSecondaryBrush}" />
+                        <TextBlock Text="{Binding FormattedTotalFreedSpace}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource LkAccentBrush}" FontFamily="Consolas, Segoe UI" />
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- SEÇÃO 4: EXPLICAÇÃO TÉCNICA DA ARQUITETURA HÍBRIDA -->
-            <TextBlock Text="ARQUITETURA DE VARREDURA HÍBRIDA WINDOWS 11" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,10" />
-            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="20">
+            <TextBlock Text="ARQUITETURA DE VARREDURA HÍBRIDA WINDOWS 11" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LkTextMutedBrush}" Margin="0,0,0,10" />
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
                 <TextBlock Text="{Binding HybridArchitectureNotes}"
-                           FontSize="12" Foreground="#CBD5E1" LineHeight="20" TextWrapping="Wrap" />
+                           FontSize="12" Foreground="{DynamicResource LkTextBodyBrush}" LineHeight="20" TextWrapping="Wrap" />
             </Border>
 
         </StackPanel>

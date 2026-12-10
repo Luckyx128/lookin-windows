@@ -36,6 +36,31 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
+    [ObservableProperty]
+    private string _selectedAccentHex = ThemeService.AccentHex;
+
+    public IReadOnlyList<AccentOption> AccentOptions => ThemeService.AccentOptions;
+
+    /// <summary>Troca a cor de destaque na hora e já persiste (não depende de "Salvar Alterações").</summary>
+    [RelayCommand]
+    public async Task SelectAccentAsync(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex)) return;
+
+        ThemeService.ApplyAccent(hex);
+        SelectedAccentHex = ThemeService.AccentHex;
+
+        try
+        {
+            var current = await AppServices.Database.GetSettingsAsync();
+            await AppServices.Database.SaveSettingsAsync(current with { AccentColorHex = SelectedAccentHex });
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Falha ao salvar a cor de destaque: {ex.Message}";
+        }
+    }
+
     public string HybridArchitectureNotes { get; } =
         "O Lookin utiliza um mecanismo de análise híbrida projetado especificamente para o Windows 11:\n\n" +
         "1. Modo Rápido Universal (sem UAC):\n" +
@@ -70,6 +95,7 @@ public partial class SettingsViewModel : ObservableObject
             DefaultDeleteToRecycleBin = settings.DefaultDeleteToRecycleBin;
             DiskCheckIntervalMinutes = settings.DiskCheckIntervalMinutes;
             FolderWatchIntervalMinutes = settings.FolderWatchIntervalMinutes;
+            SelectedAccentHex = ThemeService.AccentHex;
 
             TotalFreedSpaceBytes = await AppServices.Database.GetTotalFreedSpaceAsync();
             FormattedTotalFreedSpace = ByteFormatter.Format(TotalFreedSpaceBytes);
@@ -111,7 +137,8 @@ public partial class SettingsViewModel : ObservableObject
                 EnableToastNotifications = EnableToastNotifications,
                 DiskCheckIntervalMinutes = DiskCheckIntervalMinutes,
                 FolderWatchIntervalMinutes = FolderWatchIntervalMinutes,
-                DefaultDeleteToRecycleBin = DefaultDeleteToRecycleBin
+                DefaultDeleteToRecycleBin = DefaultDeleteToRecycleBin,
+                AccentColorHex = SelectedAccentHex
             };
 
             await AppServices.Database.SaveSettingsAsync(settings);

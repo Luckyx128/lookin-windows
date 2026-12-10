@@ -8,6 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="Themes/LookinPalette.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <conv:FlexibleVisibilityConverter x:Key="FlexVis" />
         </ResourceDictionary>

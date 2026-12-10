@@ -10,7 +10,7 @@
              xmlns:vm="clr-namespace:Lookin.App.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance vm:ExplorerViewModel}"
-             Foreground="#E2E8F0"
+             Foreground="{DynamicResource LkTextBodyBrush}"
              Background="Transparent">
 
     <UserControl.Resources>
@@ -30,7 +30,7 @@
         </Grid.RowDefinitions>
 
         <!-- Barra de Ferramentas Superior -->
-        <Border Grid.Row="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -42,22 +42,22 @@
 
                 <!-- Seletor de Disco -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="Disco:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
+                    <TextBlock Text="Disco:" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
                     <ComboBox ItemsSource="{Binding Drives}"
                               SelectedItem="{Binding SelectedDrive}"
                               DisplayMemberPath="DriveLetter"
-                              Width="90" Height="32" />
+                              Width="90" />
                 </StackPanel>
 
                 <!-- Seletor de Modo de Varredura -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="Modo:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
+                    <TextBlock Text="Modo:" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
                     <ComboBox SelectedValue="{Binding SelectedScanMode}"
                               SelectedValuePath="Tag"
-                              Width="150" Height="32">
+                              Width="150">
                         <ComboBoxItem Content="Automático" Tag="{x:Static models:ScanMode.Auto}" IsSelected="True" />
                         <ComboBoxItem Content="Win32 Rápido" Tag="{x:Static models:ScanMode.Win32Fast}" />
-                        <ComboBoxItem Content="🛡 Turbo NTFS $MFT" Tag="{x:Static models:ScanMode.NtfsMftTurbo}" />
+                        <ComboBoxItem Content="Turbo NTFS $MFT" Tag="{x:Static models:ScanMode.NtfsMftTurbo}" />
                     </ComboBox>
                 </StackPanel>
 
@@ -66,23 +66,23 @@
                            Command="{Binding StartScanCommand}"
                            IsEnabled="{Binding IsScanning, Converter={StaticResource InvBool}}"
                            Appearance="Primary"
-                           Height="32" Padding="14,0" Margin="0,0,16,0" />
+                           Padding="14,8" Margin="0,0,16,0" />
 
                 <!-- Status de Varredura -->
                 <TextBlock Grid.Column="3" Text="{Binding ScanStatus}"
-                           Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                           Foreground="{DynamicResource LkTextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
 
                 <!-- Métrica: Em Disco vs Lógico -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Métrica:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" />
-                    <RadioButton Content="Em Disco (Real)" IsChecked="{Binding IsLogicalSize, Converter={StaticResource InvBool}}" Margin="0,0,10,0" Foreground="#E2E8F0" />
-                    <RadioButton Content="Lógico (Tamanho)" IsChecked="{Binding IsLogicalSize}" Foreground="#E2E8F0" />
+                    <TextBlock Text="Métrica:" Foreground="{DynamicResource LkTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12" />
+                    <RadioButton Content="Em Disco (Real)" IsChecked="{Binding IsLogicalSize, Converter={StaticResource InvBool}}" Margin="0,0,10,0" Foreground="{DynamicResource LkTextBodyBrush}" />
+                    <RadioButton Content="Lógico (Tamanho)" IsChecked="{Binding IsLogicalSize}" Foreground="{DynamicResource LkTextBodyBrush}" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Barra de Navegação: Breadcrumb + Voltar + Busca -->
-        <Border Grid.Row="1" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource LkSurface0Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -91,7 +91,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Botão Voltar -->
-                <ui:Button Grid.Column="0" Content="⬅ Voltar"
+                <ui:Button Grid.Column="0" Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft24}"
                            Command="{Binding NavigateBackCommand}"
                            Appearance="Secondary" Height="30" Padding="10,0" Margin="0,0,12,0" />
 
@@ -110,13 +110,13 @@
                                         Tag="{Binding}"
                                         Style="{x:Null}"
                                         Background="Transparent"
-                                        Foreground="#38BDF8"
+                                        Foreground="{DynamicResource LkAccentBrush}"
                                         BorderThickness="0"
                                         Padding="4,2"
                                         Cursor="Hand"
                                         FontWeight="Medium"
                                         FontSize="13" />
-                                <TextBlock Text="›" Foreground="#64748B" VerticalAlignment="Center" Margin="4,0" FontSize="14" />
+                                <TextBlock Text="›" Foreground="{DynamicResource LkTextMutedBrush}" VerticalAlignment="Center" Margin="4,0" FontSize="14" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -139,7 +139,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Treemap Interativo 60fps -->
-            <Border Grid.Column="0" Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <Border Grid.Column="0" Background="{DynamicResource LkSurface0Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                 <controls:TreemapControl x:Name="Treemap"
                                          ScanResult="{Binding CurrentScanResult}"
                                          CurrentDirectoryIndex="{Binding CurrentDirectoryIndex, Mode=TwoWay}"
@@ -154,10 +154,10 @@
 
             <!-- Divisor GridSplitter -->
             <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          Background="#1E293B" ShowsPreview="False" Cursor="SizeWE" />
+                          Background="{DynamicResource LkSurface1Brush}" ShowsPreview="False" Cursor="SizeWE" />
 
             <!-- Lista Detalhada Sincronizada -->
-            <Border Grid.Column="2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8">
+            <Border Grid.Column="2" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8">
                 <DataGrid ItemsSource="{Binding CurrentChildren}"
                           SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                           AutoGenerateColumns="False"
@@ -177,7 +177,7 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,2">
                                         <Border Width="10" Height="10" CornerRadius="2"
                                                 Background="{Binding Category, Converter={StaticResource CatToColor}}" Margin="0,0,8,0" />
-                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource LkTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -189,7 +189,7 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
                                     <Setter Property="HorizontalAlignment" Value="Right" />
-                                    <Setter Property="Foreground" Value="#38BDF8" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LkAccentBrush}" />
                                     <Setter Property="Margin" Value="0,0,8,0" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
@@ -201,7 +201,7 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
                                     <Setter Property="HorizontalAlignment" Value="Right" />
-                                    <Setter Property="Foreground" Value="#94A3B8" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LkTextSecondaryBrush}" />
                                     <Setter Property="Margin" Value="0,0,8,0" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
@@ -211,7 +211,7 @@
                         <DataGridTextColumn Header="Status" Binding="{Binding StatusBadges, Mode=OneWay}" Width="90">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="#F59E0B" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LkTextSecondaryBrush}" />
                                     <Setter Property="FontSize" Value="11" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
@@ -222,7 +222,7 @@
         </Grid>
 
         <!-- Barra Inferior de Ações e Detalhes do Item Selecionado -->
-        <Border Grid.Row="3" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,12,0,0">
+        <Border Grid.Row="3" Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,12,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -232,9 +232,9 @@
                 <!-- Detalhes do Item -->
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding SelectedItem.FullPath, FallbackValue='Nenhum item selecionado'}"
-                               FontWeight="Medium" FontSize="12" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                               FontWeight="Medium" FontSize="12" Foreground="{DynamicResource LkTextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding StatusMessage}"
-                               FontSize="11" Foreground="#38BDF8" Margin="0,2,0,0" />
+                               FontSize="11" Foreground="{DynamicResource LkAccentBrush}" Margin="0,2,0,0" />
                 </StackPanel>
 
                 <!-- Botões de Ação Segura -->
@@ -245,23 +245,23 @@
                     <ui:Button Content="Copiar Caminho"
                                Command="{Binding CopyPathCommand}"
                                Appearance="Secondary" Margin="0,0,8,0" Padding="12,6" />
-                    <ui:Button Content="🗑 Mover p/ Lixeira"
+                    <ui:Button Content="Mover p/ Lixeira" Icon="{ui:SymbolIcon Delete24}"
                                Command="{Binding RequestDeleteCommand}"
-                               Appearance="Danger" Padding="12,6" />
+                               Appearance="Primary" Padding="12,6" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Diálogo Modal de Confirmação de Exclusão Segura -->
-        <Grid Grid.RowSpan="4" Background="#80000000" Visibility="{Binding IsConfirmDeleteOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="#1E293B" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="12"
+        <Grid Grid.RowSpan="4" Background="{DynamicResource LkOverlayBrush}" Visibility="{Binding IsConfirmDeleteOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="{DynamicResource LkSurface1Brush}" BorderBrush="{DynamicResource LkAccentBrush}" BorderThickness="1.5" CornerRadius="12"
                     Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
                 <StackPanel>
-                    <TextBlock Text="{Binding ConfirmDeleteTitle}" FontSize="18" FontWeight="Bold" Foreground="#EF4444" Margin="0,0,0,12" />
-                    <TextBlock Text="{Binding ConfirmDeleteMessage}" FontSize="13" Foreground="#E2E8F0" TextWrapping="Wrap" Margin="0,0,0,20" />
+                    <TextBlock Text="{Binding ConfirmDeleteTitle}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource LkAccentBrush}" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding ConfirmDeleteMessage}" FontSize="13" Foreground="{DynamicResource LkTextBodyBrush}" TextWrapping="Wrap" Margin="0,0,0,20" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <ui:Button Content="Cancelar" Command="{Binding CancelDeleteCommand}" Appearance="Secondary" Margin="0,0,10,0" Padding="14,6" />
-                        <ui:Button Content="Confirmar e Mover p/ Lixeira" Command="{Binding ConfirmDeleteCommand}" Appearance="Danger" Padding="14,6" />
+                        <ui:Button Content="Confirmar e Mover p/ Lixeira" Command="{Binding ConfirmDeleteCommand}" Appearance="Primary" Padding="14,6" />
                     </StackPanel>
                 </StackPanel>
             </Border>
