@@ -83,7 +83,14 @@
         </Grid.RowDefinitions>
 
         <!-- Barra de Título Windows 11 -->
-        <ui:TitleBar Grid.Row="0" Title="Lookin - Análise Inteligente de Disco" Icon="Assets/lookin.ico" />
+        <!-- WPF-UI 4: Icon precisa de um IconElement; o caminho como texto não renderiza nada -->
+        <ui:TitleBar Grid.Row="0" Title="Lookin - Análise Inteligente de Disco">
+            <ui:TitleBar.Icon>
+                <!-- Caminho relativo (resolvido pelo componente do assembly): a URI absoluta pack://application
+                     quebra o ambiente de testes de UI, que não tem Application.Run() -->
+                <ui:ImageIcon Source="Assets/lookin.ico" Width="16" Height="16" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
 
         <!-- Layout Principal: Sidebar + Conteúdo -->
         <Grid Grid.Row="1">
