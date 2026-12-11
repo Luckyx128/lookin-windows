@@ -113,9 +113,21 @@ public static class WpfStaTestRunner
                     {
                         if (WpfApplication.Current == null)
                         {
-                            var app = new Lookin.App.App();
-                            app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
-                            app.InitializeComponent();
+                            // Não usar Lookin.App.App: o construtor de Application enfileira OnStartup no
+                            // Dispatcher, e o Dispatcher.Run() abaixo o executaria de verdade (mutex de instância
+                            // única, serviços, bandeja, MainWindow). Com o Lookin aberto, o mutex já existe e
+                            // OnStartup chama Shutdown(), derrubando todos os testes de UI seguintes.
+                            // Uma Application simples com os mesmos recursos de App.xaml evita isso.
+                            var app = new WpfApplication { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+                            var resources = new System.Windows.ResourceDictionary();
+                            resources.MergedDictionaries.Add(new Wpf.Ui.Markup.ThemesDictionary { Theme = Wpf.Ui.Appearance.ApplicationTheme.Dark });
+                            resources.MergedDictionaries.Add(new Wpf.Ui.Markup.ControlsDictionary());
+                            resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary
+                            {
+                                Source = new Uri("pack://application:,,,/Lookin.App;component/Themes/LookinPalette.xaml", UriKind.Absolute)
+                            });
+                            resources["FlexVis"] = new Lookin.App.Converters.FlexibleVisibilityConverter();
+                            app.Resources = resources;
                         }
                         s_staDispatcher = Dispatcher.CurrentDispatcher;
                         // Sem Application.Run(), callbacks assíncronos internos da WPF-UI disparam exceções
