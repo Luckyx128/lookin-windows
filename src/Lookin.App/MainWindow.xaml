@@ -110,8 +110,8 @@
                         <RadioButton Style="{StaticResource NavItemStyle}" Content="Visão Geral"
                                      CommandParameter="Dashboard" Tag="{x:Static ui:SymbolRegular.DataPie24}" />
 
-                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Explorador Treemap"
-                                     CommandParameter="Explorer" Tag="{x:Static ui:SymbolRegular.DataTreemap24}" />
+                        <RadioButton Style="{StaticResource NavItemStyle}" Content="Explorador"
+                                     CommandParameter="Explorer" Tag="{x:Static ui:SymbolRegular.DataSunburst24}" />
 
                         <RadioButton Style="{StaticResource NavItemStyle}"
                                      CommandParameter="Monitor" Tag="{x:Static ui:SymbolRegular.ShieldCheckmark24}">

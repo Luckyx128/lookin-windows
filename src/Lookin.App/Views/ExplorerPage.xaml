@@ -25,7 +25,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /> <!-- Barra de Ferramentas -->
             <RowDefinition Height="Auto" /> <!-- Breadcrumbs e Busca -->
-            <RowDefinition Height="*" />    <!-- Treemap + Tabela com GridSplitter -->
+            <RowDefinition Height="*" />    <!-- Gráfico de anéis + Tabela com GridSplitter -->
             <RowDefinition Height="Auto" /> <!-- Barra de Status e Detalhes Selecionados -->
         </Grid.RowDefinitions>
 
@@ -130,7 +130,7 @@
             </Grid>
         </Border>
 
-        <!-- Área Principal: Treemap + Splitter + Lista -->
+        <!-- Área Principal: Gráfico de anéis + Splitter + Lista -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" MinWidth="300" />
@@ -138,18 +138,18 @@
                 <ColumnDefinition Width="2*" MinWidth="260" />
             </Grid.ColumnDefinitions>
 
-            <!-- Treemap Interativo 60fps -->
+            <!-- Gráfico de anéis (sunburst) da pasta atual -->
             <Border Grid.Column="0" Background="{DynamicResource LkSurface0Brush}" BorderBrush="{DynamicResource LkBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
-                <controls:TreemapControl x:Name="Treemap"
+                <controls:SunburstControl x:Name="Sunburst"
                                          ScanResult="{Binding CurrentScanResult}"
                                          CurrentDirectoryIndex="{Binding CurrentDirectoryIndex, Mode=TwoWay}"
                                          SelectedNodeIndex="{Binding SelectedNodeIndex, Mode=TwoWay}"
                                          IsLogicalSize="{Binding IsLogicalSize}"
-                                         NodeSelected="OnTreemapNodeSelected"
-                                         NodeDrillDown="OnTreemapNodeDrillDown"
-                                         OpenInExplorerRequested="OnTreemapOpenInExplorer"
-                                         CopyPathRequested="OnTreemapCopyPath"
-                                         MoveToRecycleBinRequested="OnTreemapMoveToRecycleBin" />
+                                         NodeSelected="OnChartNodeSelected"
+                                         NodeDrillDown="OnChartNodeDrillDown"
+                                         OpenInExplorerRequested="OnChartOpenInExplorer"
+                                         CopyPathRequested="OnChartCopyPath"
+                                         MoveToRecycleBinRequested="OnChartMoveToRecycleBin" />
             </Border>
 
             <!-- Divisor GridSplitter -->

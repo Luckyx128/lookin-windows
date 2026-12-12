@@ -14,27 +14,27 @@ public partial class ExplorerPage : System.Windows.Controls.UserControl
 
     private ExplorerViewModel? ViewModel => DataContext as ExplorerViewModel;
 
-    private void OnTreemapNodeSelected(object? sender, int nodeIndex)
+    private void OnChartNodeSelected(object? sender, int nodeIndex)
     {
         ViewModel?.SelectNode(nodeIndex);
     }
 
-    private void OnTreemapNodeDrillDown(object? sender, int nodeIndex)
+    private void OnChartNodeDrillDown(object? sender, int nodeIndex)
     {
         ViewModel?.NavigateToDirectory(nodeIndex);
     }
 
-    private void OnTreemapOpenInExplorer(object? sender, int nodeIndex)
+    private void OnChartOpenInExplorer(object? sender, int nodeIndex)
     {
         ViewModel?.OpenInExplorer(null);
     }
 
-    private void OnTreemapCopyPath(object? sender, int nodeIndex)
+    private void OnChartCopyPath(object? sender, int nodeIndex)
     {
         ViewModel?.CopyPath(null);
     }
 
-    private void OnTreemapMoveToRecycleBin(object? sender, int nodeIndex)
+    private void OnChartMoveToRecycleBin(object? sender, int nodeIndex)
     {
         ViewModel?.RequestDelete(nodeIndex);
     }
