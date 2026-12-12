@@ -10,7 +10,8 @@ namespace Lookin.App.Controls;
 
 /// <summary>
 /// Gráfico de anéis (sunburst) da pasta atual: o centro é a pasta, cada anel é um nível de
-/// subpastas e o ângulo de cada fatia é proporcional ao tamanho. Mesma API do TreemapControl
+/// subpastas e o ângulo de cada fatia é proporcional ao tamanho. As fatias usam a cor real da
+/// categoria (ThemeService.GetCategoryColorBrush), não os tons monocromáticos do resto do app. Mesma API do TreemapControl
 /// (propriedades e eventos), para a página trocar um pelo outro sem outras mudanças.
 /// Clique seleciona, duplo clique numa pasta entra nela, clique no centro volta um nível.
 /// </summary>
@@ -247,9 +248,9 @@ public class SunburstControl : FrameworkElement
 
         foreach (var s in _segments)
         {
-            var category = ThemeService.GetCategoryBrush(ScanResult.GetNode(s.Node).Category).Color;
-            // Anéis externos levemente mais escuros: dá leitura de profundidade sem sair do tema monocromático
-            var color = ThemeService.Mix(category, baseColor, (s.Depth - 1) * 0.14);
+            // Cor real da categoria (a lista ao lado usa a mesma); anéis externos levemente mais escuros
+            var category = ThemeService.GetCategoryColorBrush(ScanResult.GetNode(s.Node).Category).Color;
+            var color = ThemeService.Mix(category, baseColor, (s.Depth - 1) * 0.13);
             dc.DrawGeometry(ThemeService.CreateFrozenBrush(color), separator, SegmentGeometry(s));
         }
     }

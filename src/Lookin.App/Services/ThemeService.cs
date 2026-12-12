@@ -156,6 +156,37 @@ public static class ThemeService
         return brush;
     }
 
+    /// <summary>
+    /// Cores reais por categoria: a exceção ao tema monocromático, usada só onde a cor carrega
+    /// informação (gráfico de anéis e lista do Explorador). Tons médios e pouco saturados, na
+    /// família das cores do ícone (verde-água, rosa, azul), legíveis sobre o fundo escuro.
+    /// </summary>
+    private static readonly Dictionary<FileCategory, SolidColorBrush> CategoryColorBrushes = new()
+    {
+        [FileCategory.Other] = CreateFrozenBrush(ParseColor("#8A8F98")),               // cinza
+        [FileCategory.System] = CreateFrozenBrush(ParseColor("#7A9AEB")),              // azul
+        [FileCategory.AppsAndGames] = CreateFrozenBrush(ParseColor("#A78BFA")),        // violeta
+        [FileCategory.Videos] = CreateFrozenBrush(ParseColor("#D15E9C")),              // rosa
+        [FileCategory.Documents] = CreateFrozenBrush(ParseColor("#32A893")),           // verde-água
+        [FileCategory.DevAndCaches] = CreateFrozenBrush(ParseColor("#E0A458")),        // âmbar
+        [FileCategory.InstallersAndImages] = CreateFrozenBrush(ParseColor("#5BB5D6")), // ciano
+        [FileCategory.BackupsAndVms] = CreateFrozenBrush(ParseColor("#C9785A")),       // terracota
+        [FileCategory.PhotosAndImages] = CreateFrozenBrush(ParseColor("#8CC265")),     // verde
+        [FileCategory.Audio] = CreateFrozenBrush(ParseColor("#E07A7A")),               // coral
+    };
+
+    /// <summary>Cor real da categoria (independe da cor de destaque). Ver <see cref="CategoryColorBrushes"/>.</summary>
+    public static SolidColorBrush GetCategoryColorBrush(FileCategory category) =>
+        CategoryColorBrushes.TryGetValue(category, out var b) ? b : CategoryColorBrushes[FileCategory.Other];
+
+    public sealed record CategoryLegendItem(string Name, SolidColorBrush Brush);
+
+    /// <summary>Legenda do gráfico de anéis: nome de cada categoria com a sua cor.</summary>
+    public static IReadOnlyList<CategoryLegendItem> CategoryLegend { get; } =
+        Enum.GetValues<FileCategory>()
+            .Select(c => new CategoryLegendItem(CategoryClassifier.GetMetadata(c).DisplayName, GetCategoryColorBrush(c)))
+            .ToList();
+
     public static SolidColorBrush AccentBrush => CreateFrozenBrush(Accent);
 
     /// <summary>Preto ou branco, o que tiver mais contraste sobre <paramref name="background"/>.</summary>

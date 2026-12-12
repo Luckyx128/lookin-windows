@@ -46,6 +46,15 @@ public class CategoryToColorConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }
 
+/// <summary>Cor real da categoria (não monocromática), para casar a lista com o gráfico de anéis.</summary>
+public class CategoryToVividColorConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Lookin.App.Services.ThemeService.GetCategoryColorBrush(value is FileCategory cat ? cat : FileCategory.Other);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
+}
+
 public class AlertSeverityToColorConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
