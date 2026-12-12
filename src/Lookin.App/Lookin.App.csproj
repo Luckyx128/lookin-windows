@@ -28,6 +28,7 @@
     <Resource Include="Assets\lookin.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Resource>
+    <Resource Include="Assets\lookin-mark.png" />
   </ItemGroup>
   <Target Name="CopyMftHelper" AfterTargets="Build">
     <ItemGroup>

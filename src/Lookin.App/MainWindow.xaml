@@ -77,23 +77,8 @@
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" /> <!-- TitleBar -->
-            <RowDefinition Height="*" />    <!-- Shell Principal -->
-        </Grid.RowDefinitions>
-
-        <!-- Barra de Título Windows 11 -->
-        <!-- WPF-UI 4: Icon precisa de um IconElement; o caminho como texto não renderiza nada -->
-        <ui:TitleBar Grid.Row="0" Title="Lookin - Análise Inteligente de Disco">
-            <ui:TitleBar.Icon>
-                <!-- Caminho relativo (resolvido pelo componente do assembly): a URI absoluta pack://application
-                     quebra o ambiente de testes de UI, que não tem Application.Run() -->
-                <ui:ImageIcon Source="Assets/lookin.ico" Width="16" Height="16" />
-            </ui:TitleBar.Icon>
-        </ui:TitleBar>
-
-        <!-- Layout Principal: Sidebar + Conteúdo -->
-        <Grid Grid.Row="1">
+        <!-- Layout Principal: Sidebar + Conteúdo, ocupando a janela inteira (sem faixa de título própria) -->
+        <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="230" />
                 <ColumnDefinition Width="*" />
@@ -109,11 +94,10 @@
                     </Grid.RowDefinitions>
 
                     <!-- Marca Lookin -->
-                    <StackPanel Grid.Row="0" Margin="20,18,20,24">
+                    <StackPanel Grid.Row="0" Margin="20,32,20,28">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource LkAccentBrush}" Margin="0,0,10,0">
-                                <TextBlock Text="L" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource LkOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
+                            <Image Source="Assets/lookin-mark.png" Width="32" Height="32" Margin="0,0,10,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
                             <StackPanel>
                                 <TextBlock Text="LOOKIN" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource LkTextPrimaryBrush}" />
                                 <TextBlock Text="Disk Intelligence" FontSize="10" Foreground="{DynamicResource LkAccentBrush}" FontWeight="SemiBold" />
@@ -162,7 +146,8 @@
 
             <!-- Área de Conteúdo da Página Selecionada -->
             <Border Grid.Column="1" Background="{DynamicResource LkBgBrush}">
-                <ContentControl Content="{Binding CurrentPageViewModel}">
+                <!-- Margem superior: o cabeçalho das páginas fica abaixo da faixa de arrastar e dos botões da janela -->
+                <ContentControl Content="{Binding CurrentPageViewModel}" Margin="0,14,0,0">
                     <ContentControl.Resources>
                         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                             <views:DashboardPage />
@@ -183,5 +168,10 @@
                 </ContentControl>
             </Border>
         </Grid>
+
+        <!-- Barra de título invisível por cima do topo: sem texto nem ícone (a marca fica na lateral),
+             só arrastar a janela e os botões minimizar/maximizar/fechar. A janela continua com Title
+             para a barra de tarefas e o Alt+Tab. -->
+        <ui:TitleBar VerticalAlignment="Top" Height="32" Title="" Background="Transparent" />
     </Grid>
 </ui:FluentWindow>
